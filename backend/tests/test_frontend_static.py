@@ -1,5 +1,6 @@
 """Static checks on frontend/ for the switch from sample data to the API (F7 Step 7, T7)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -139,3 +140,13 @@ def test_readme_tab_sits_right_after_summary_and_loads_more() -> None:
         < text.index('class="rm-group rm-close"')
         < text.index('id="readmeLess"')
     )
+
+
+@pytest.mark.parametrize("page", ["index.html", "repo.html", "compare.html", "about.html"])
+def test_every_page_links_a_favicon_that_exists(page: str) -> None:
+    # Without one, every visit logs a 404 for /favicon.ico (found by /check-live, Dec 2026).
+    text = (FRONTEND / page).read_text()
+    match = re.search(r'<link rel="icon" href="/([^"]+)"', text)
+
+    assert match, f'{page} has no <link rel="icon">'
+    assert (FRONTEND / match.group(1)).is_file()
