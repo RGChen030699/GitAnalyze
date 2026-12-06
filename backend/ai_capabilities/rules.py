@@ -349,16 +349,29 @@ def assemble(
             mcp_server.append({"path": path, "rule": rule})
     readme = _root_readme(blobs)
     phrases = readme_mentions(files.get(readme) or "") if readme else []
-    return {
-        "has_ai": bool(skills or agent_files or mcp_server),
-        "partial": partial or len(_skill_groups(blobs)) > MAX_SKILL_FILES,
-        "skills": skills,
-        "possible_skills": possible,
-        "agent_files": sorted(agent_files, key=lambda a: a["path"]),
-        "uses_mcp": uses_mcp,
-        "mcp_server": mcp_server,
-        "readme_mentions": (
-            {"path": readme, "phrases": phrases, "rule": README_RULE} if phrases else None
-        ),
-        "publisher": "organization" if owner_type == "Organization" else "personal",
-    }
+    return _without_nul(
+        {
+            "has_ai": bool(skills or agent_files or mcp_server),
+            "partial": partial or len(_skill_groups(blobs)) > MAX_SKILL_FILES,
+            "skills": skills,
+            "possible_skills": possible,
+            "agent_files": sorted(agent_files, key=lambda a: a["path"]),
+            "uses_mcp": uses_mcp,
+            "mcp_server": mcp_server,
+            "readme_mentions": (
+                {"path": readme, "phrases": phrases, "rule": README_RULE} if phrases else None
+            ),
+            "publisher": "organization" if owner_type == "Organization" else "personal",
+        }
+    )
+
+
+def _without_nul(value: Any) -> Any:
+    """Postgres can't store a null character in JSON; YAML's "\\0" escape can produce one."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, dict):
+        return {key: _without_nul(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_without_nul(item) for item in value]
+    return value
