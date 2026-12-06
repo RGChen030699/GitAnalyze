@@ -1,45 +1,51 @@
-# HW5 Retrospective: the /deploy skill and Playwright MCP
+# HW5 Retrospective: the /check-live skill and Playwright MCP
 
 GitAnalyze team · December 2026
 
-We built one custom skill, `/deploy` (first called `/ship`), and connected one MCP server, Playwright. Both came from the same observation about this project: most of our wasted time wasn't writing code, but the minutes after it, when we checked that the code was really tested, really pushed, really deployed and really behaved the way we wanted in a browser.
+We built one custom skill, `/check-live`, on top of one MCP server, Playwright. The skill smoke-tests the production site the way a visitor sees it: home rankings, a report page, the README controls, console errors, failed requests and load time. It ends with a PASS/WARN/FAIL table. We chose it because GitAnalyze is a dashboard, and most of its recent bugs only showed up in a browser.
 
 ## How the custom skill changed our workflow
 
-Before the skill, every change ended with the same informal sequence: run the tests, commit, merge, push, check the site. We usually did it in one prompt ("push it") and trusted the agent to remember the details. Our git history shows where that broke down:
+Before `/check-live`, "does it work on the live site?" meant one of us opening the page, clicking around and reporting back. During the README work that took about fifteen rounds: a dropdown opening over its own box, a Show less that undid the wrong amount, a floating arrow that appeared too early. Each round depended on someone noticing, and on their window size.
 
-- A chained command pushed a local `main` whose newest commit was a `[red]` test commit. It reached production and had to be fast-forwarded within a minute.
-- An edit to the AI model fields silently didn't apply after ruff reformatted the line, and the commit was still labelled `[green]` (fixed in `ea08423`).
-- Several "I don't see it" reports were a deploy that hadn't finished or a stale browser cache, and we spent time debugging code that was fine.
+Our first draft (v1) looked reasonable: open the home page, check the table has rows, open a report, click Load more and Show less, read the console, take a screenshot. Running it against production showed it was worse than no check, because it reported a pass that wasn't true.
 
-Writing v1 felt like enough: it listed the obvious steps and three constraints. Running it on a real change (adding the MCP config) showed how much it left to judgment. It never ran the 40 frontend tests or checked for missing migrations. It had no answer when the test suite couldn't start (the cloud workspace has no Django). It reported "shipped" while both Vercel deploys were still `pending`. The worst finding was that a failed pytest showed `exit 0` because the output was piped through `tail`, a mistake that's easy to miss and looks like a pass.
+- **It checked before the data arrived.** The "rows" it found were the header and a "Loading rankings" row, and the report was still showing "Loading report", so the README buttons didn't exist and the README check never ran.
+- **It read the console on the wrong page.** The home page logged a favicon 404 on every visit, but v1 only read the console at the end, on the report page, which was clean.
+- **It had no window size and no thresholds.** The README rules are defined relative to the window, so the 197px it measured couldn't be judged against anything.
 
-v2 turned each finding into a rule. The skill now lists every unpushed commit and new file before anything else, checks that each edit actually landed, runs six checks with `pipefail`, judges each by its summary line, refuses to push a `[red]` tip, and waits for **both** Vercel deploys before saying anything is live. Running v2 on a second real task, a production bug, showed the rules working. A missing Node summary line was treated as "not verified" instead of a pass, which uncovered a Node 22/24 output difference. A combined GitHub status reading `success` was ignored because production was still deploying. Both findings became v2.1. On a third run, v2.1 itself was fooled: we had pushed the branch first so the checks could run in a sandbox, and Vercel's finished preview build of that commit looked exactly like a finished production deploy. v2.2 counts only statuses newer than the push. Each version of the skill only showed its gaps when it ran on real work. One last surprise came from the tool itself: a newer Claude Code release added a built-in `/ship` and refused to load ours, so v2.3 renamed it `/deploy`.
+v2 turned each failure into a rule:
+
+- **Wait for data, not time.** It polls until the loading states are gone, with caps.
+- **Read the console on each page.**
+- **Fix the window at 1280×800**, so the expected values are exact: a 225px first view and ±560px steps.
+- **Give every check a PASS, WARN and FAIL threshold**, including load-time budgets.
+
+It also added two habits: rerun a failing check once before calling it flaky, and never fix during a check.
+
+The second run showed the difference. We fixed the favicon test-first, and v2 confirmed it on production: 0 console errors on both pages. All five README measurements matched the rules to the pixel. It also returned a WARN we hadn't asked about: the home page takes **5.2 seconds** to show its first rows, because it downloads about 1,600 ranked repositories in 16 requests one after another.
 
 What became easier:
 
-- **"Push it" is now one command with a predictable ending.** We get the same four-line report each time: what shipped, which checks ran and where, the deploy state, and what we still have to do (a `migrate` command or a hard refresh).
-- **Handing off.** Either of us can ship the other's branch without knowing the history, because the skill lists everything that's about to go out.
-- **Trusting "it's live".** Since v2 waits on Vercel's commit statuses, "shipped" now means deployed, not just pushed.
+- **"Is it live and working?" is now one command with a definite answer.** The table says exactly what was measured, so "it looks fine to me" is no longer the standard.
+- **Checking UI rules no longer depends on someone's window.** The README rules took us several rounds of "what percentage is that?". Now they're numbers the skill checks.
+- **Regressions show up as numbers.** The 5.2-second load is now a tracked value with a budget, not a vague feeling that the home page is slow.
 
 ## What MCP made possible
 
-GitAnalyze is a dashboard, and many of its recent bugs could only be seen in a browser: a dropdown opening over its box, a README step that was uneven after Load all, a floating arrow that appeared too early. Before Playwright MCP, checking these meant one of us clicking through the page and reporting back, often several rounds per change.
+Without Playwright MCP, Claude could only read our code and our tests. Unit tests run in Node or Django, never in a browser, so they couldn't see a missing favicon, a slow page or a loading state. With the MCP server, Claude can open the real site, find buttons in the accessibility tree by role and name, click them, read element sizes and text, list network requests and read the console.
 
-With the MCP server, Claude can open the page, find buttons in the accessibility tree by role and name, click them, read element heights and text, take screenshots and read the console. In our demo it checked every README rule from the last sprint in 25 tool calls: a 225px first view, exactly 560px per step in both directions, and the right buttons and arrow at each stage. It also found something no unit test would have: the site ships no favicon, so every visit logs a 404.
+Two things stood out:
 
-The accessibility snapshot turned out to be the most useful part. Because Claude reads the page as roles and names ("button 'Show less'"), the check doubles as an accessibility check, and a test can't pass by clicking an unlabelled element.
+1. **The accessibility snapshot is the most useful tool.** Claude finds "button 'Show less'" by its accessible name, so every check doubles as a basic accessibility check, and a test can't pass by clicking an unlabelled element.
+2. **Network and timing data turn a smoke test into a diagnosis.** v2 didn't just say "slow"; `browser_network_requests` showed sixteen `page=N` calls in sequence, which points straight at the fix (load page 1 first, or fetch in parallel).
 
-During the same work, a read-only look at our GitHub Actions turned up a bug no one had noticed for nine days. The daily job had been crashing on a null character in one repository's skill description, so AI scans had stopped updating. We fixed it test-first and shipped it with the skill's v2. The lesson: an agent that can see the outside world (CI, deploys, browsers) finds problems that an agent limited to the repo cannot.
-
-The setup also has limits. Our cloud workspace can't reach the live site, so the demo used the frontend served locally with recorded data. The same prompt works against production from a laptop.
+There were limits. `browser_wait_for` has no timeout setting, so v2 waits with a capped `browser_evaluate` loop instead. Our cloud workspace blocks `vercel.app`, so Claude ran the browser in a Vercel Sandbox and drove the MCP server over stdio. That also meant getting Playwright's Chromium onto Ubuntu 26.04, which it doesn't officially support. On a laptop, `claude mcp add` and one approval are enough.
 
 ## What we would build next
 
-1. **A `PreToolUse` hook on `git push`** that runs `/deploy`'s checks automatically and blocks the push on failure. The skill depends on the agent following it, while a hook enforces it, which matters most for the `[red]`-tip rule.
-2. **Wiring Playwright into `/deploy`.** After the deploy is confirmed, run a short smoke test against the live URL (open a report, click Load more, check the console). That would replace the hard-refresh reminder with real evidence.
-3. **A `deploy-verifier` subagent** with only `gh` and Playwright access, so the work is checked by an agent that didn't write it.
-4. **A `/tweak-ui` skill** for small visual changes: measure first, show the before and after numbers, wait for approval, then change and check in light and dark mode. About fifteen rounds on the README controls showed we need this.
-5. **A read-only Neon MCP** for data questions ("which repos haven't been scanned in a week?"), limited to read-only roles so its write tools can't touch production.
-
-Follow-ups from this homework: add a favicon, and make `refresh_ai` catch database errors for each repository, so one bad record can never stop the whole job again.
+1. **A `PostToolUse` hook on `git push`** that tells Claude to run `/check-live` once the new deploy is live. Hooks run shell commands, not slash commands, so the hook would add the instruction to Claude's context, and production would be checked after every push instead of when someone remembers.
+2. **A `/check-live` baseline file.** Store each run's numbers (time to rows, README steps) in the repo and report changes between runs, not just thresholds, so a slow drift from 2 s to 5 s gets caught on the way.
+3. **More pages.** Compare and the About page aren't covered yet, and a 390×844 phone pass would catch layout bugs the desktop size can't.
+4. **A read-only `site-auditor` subagent** with only the Playwright tools, so checks run in a separate context from the agent that wrote the change and can't be biased by it.
+5. **Fix the WARN.** Render the first page of rankings as soon as it arrives and load the rest in the background, then use `/check-live` to prove the time to rows drops under 3 seconds.

@@ -1,36 +1,46 @@
 # HW5: Custom skill + MCP integration
 
+The skill and the MCP server work together: **`/check-live`** is a slash command that uses the **Playwright MCP server** to smoke-test the production site in a real browser and report each check as PASS, WARN or FAIL.
+
 | Deliverable | Where |
 |---|---|
-| **Custom skill** `/deploy` (current v2.3; named `/ship` in runs 1–4) | [`.claude/skills/deploy/SKILL.md`](../../.claude/skills/deploy/SKILL.md) |
-| v1, v2 and v2.1 versions | [`.claude/skills/deploy/versions/`](../../.claude/skills/deploy/versions/) |
-| What changed between versions, and why | [`.claude/skills/deploy/CHANGELOG.md`](../../.claude/skills/deploy/CHANGELOG.md) |
-| Real task 1 with v1: ship the MCP setup | [`logs/ship-v1-task1.md`](logs/ship-v1-task1.md) |
-| Real task 2 with v2: fix the daily AI-scan crash (plus run 3 with v2.1: ship these docs) | [`logs/ship-v2-task2.md`](logs/ship-v2-task2.md) |
+| **Custom skill** `/check-live` (v2) | [`.claude/skills/check-live/SKILL.md`](../../.claude/skills/check-live/SKILL.md) |
+| v1 | [`.claude/skills/check-live/versions/v1.md`](../../.claude/skills/check-live/versions/v1.md) |
+| What changed from v1 to v2, and why | [`.claude/skills/check-live/CHANGELOG.md`](../../.claude/skills/check-live/CHANGELOG.md) |
+| Real task 1: v1 smoke-tests production | [`logs/check-live-v1-run1.md`](logs/check-live-v1-run1.md) |
+| Real task 2: v2 confirms a production fix | [`logs/check-live-v2-run2.md`](logs/check-live-v2-run2.md) |
 | **MCP configuration** (Playwright, project scope) | [`.mcp.json`](../../.mcp.json) |
 | MCP setup and what it enables | [`mcp-setup.md`](mcp-setup.md) |
 | MCP demo: README controls tested in a browser | [`logs/mcp-demo.md`](logs/mcp-demo.md), [`logs/mcp-shots/`](logs/mcp-shots/) |
+| Exact MCP calls behind the runs | [`logs/mcp_run.py`](logs/mcp_run.py), [`logs/check-live-plan-v1.json`](logs/check-live-plan-v1.json), [`logs/check-live-plan-v2.json`](logs/check-live-plan-v2.json) |
 | **Retrospective** | [`retrospective.md`](retrospective.md) |
+
+## What the two runs found
+
+| | v1 (run 1) | v2 (run 2) |
+|---|---|---|
+| Verdict | "Passed", but wrong | **WARN**, with the cause measured |
+| Pages checked | Before they loaded | After the data arrived |
+| Console | Missed a favicon 404 | 0 errors on both pages, so the fix is confirmed |
+| README rules | Never tested | 5 measurements, all match |
+| Load time | Not measured | Home page: 5.2 s to first rows (16 requests in a row) |
 
 ## Commits
 
 | Commit | What |
 |---|---|
-| `8dd019b` | `/ship` v1 |
-| `70c832a` | Playwright MCP added with `claude mcp add`, shipped with v1 |
-| `cbe47f3` | `/ship` v2, written from the v1 run |
-| `9f6c474` → `090ef10` | `[red]` → `[green]` fix for the AI-scan crash, shipped with v2 |
-| `83075a3` | v2.1, MCP demo, retrospective, shipped with v2.1 |
-| `d0bab43` | v2.2 (count only deploy statuses newer than the push), shipped with v2.2 (run 4) |
-| this commit | v2.3: renamed `/ship` → `/deploy` after Claude Code 2.1.337 added a built-in `/ship` |
+| `70c832a` | Playwright MCP added with `claude mcp add --scope project` |
+| `77da518` | `/check-live` v1 |
+| `440ed62` → `b65a3f0` | `[red]` → `[green]` favicon fix, found by run 1 |
+| `b9a06cb` | `/check-live` v2, written from run 1 |
+| this commit | Run 2 log, retrospective |
 
 ## Screenshots to add
 
-The logs above are full transcripts. Claude produced them in a cloud workspace where Claude Code itself isn't signed in, so the interactive screenshots come from a local terminal:
+The logs are full transcripts. Claude produced them in a cloud workspace where Claude Code isn't signed in, and ran the browser in a Vercel Sandbox, because the workspace's network blocks `vercel.app`. The interactive screenshots come from a local terminal:
 
-1. `claude mcp list` and `/mcp` showing `playwright` connected.
-2. `/deploy` listed in the slash-command menu.
-3. One `/deploy` run ending with its four-line report.
-4. The prompt at the end of `logs/mcp-demo.md`, run against the live site.
+1. `/mcp` showing `playwright` connected.
+2. `/check-live` in the slash-command menu.
+3. A `/check-live` run ending with its PASS/WARN/FAIL table.
 
 Save them in `docs/hw5/screenshots/`.

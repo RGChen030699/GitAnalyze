@@ -10,7 +10,7 @@
 
 ## v2.2 (2026-12-06)
 
-Found while shipping the HW5 docs with v2.1 ([`docs/hw5/logs/ship-v2-task2.md`](../../../docs/hw5/logs/ship-v2-task2.md#run-3-v21-ships-the-hw5-docs)).
+Found while shipping the HW5 docs with v2.1 ([`docs/hw5/logs/ship-v2-task2.md`](logs/v2-task2.md#run-3-v21-ships-the-hw5-docs)).
 
 | # | Change | Why (evidence) |
 |---|---|---|
@@ -18,7 +18,7 @@ Found while shipping the HW5 docs with v2.1 ([`docs/hw5/logs/ship-v2-task2.md`](
 
 ## v2.1 (2026-12-06)
 
-Two fixes found while running v2 on task 2 ([`docs/hw5/logs/ship-v2-task2.md`](../../../docs/hw5/logs/ship-v2-task2.md)).
+Two fixes found while running v2 on task 2 ([`docs/hw5/logs/ship-v2-task2.md`](logs/v2-task2.md)).
 
 | # | Change | Why (evidence) |
 |---|---|---|
@@ -27,7 +27,7 @@ Two fixes found while running v2 on task 2 ([`docs/hw5/logs/ship-v2-task2.md`](.
 
 ## v2 (2026-12-06)
 
-Written after running v1 on a real change ([`docs/hw5/logs/ship-v1-task1.md`](../../../docs/hw5/logs/ship-v1-task1.md)) and reviewing the slips earlier in this project. Each change is listed with what prompted it.
+Written after running v1 on a real change ([`docs/hw5/logs/ship-v1-task1.md`](logs/v1-task1.md)) and reviewing the slips earlier in this project. Each change is listed with what prompted it.
 
 | # | Change in v2 | Why (evidence) |
 |---|---|---|

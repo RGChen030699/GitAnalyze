@@ -49,9 +49,10 @@ You need Node 18 or newer (`node --version`) and Claude Code.
 
 Anyone who clones the repo gets the same server from `.mcp.json`; they only repeat steps 3–5.
 
-## Demonstrated workflow
+## Demonstrated workflows
 
-See [`logs/mcp-demo.md`](logs/mcp-demo.md): Claude drives the Playwright MCP server to test the README controls on a report page and records every tool call, its result and a screenshot.
+- [`logs/mcp-demo.md`](logs/mcp-demo.md): Claude drives the Playwright MCP server to test the README controls on a report page, recording every tool call, its result and a screenshot.
+- [`logs/check-live-v1-run1.md`](logs/check-live-v1-run1.md) and [`logs/check-live-v2-run2.md`](logs/check-live-v2-run2.md): the `/check-live` skill runs on top of this server against production. It found a 404 on every visit, confirmed the fix, and measured a 5.2-second home-page load.
 
 ## Safety
 

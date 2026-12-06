@@ -1,0 +1,82 @@
+{
+ "command": [
+  "/vercel/mcp/node_modules/.bin/playwright-mcp",
+  "--headless",
+  "--isolated",
+  "--no-sandbox",
+  "--executable-path",
+  "/root/.cache/ms-playwright/chromium-1212/chrome-linux64/chrome",
+  "--output-dir",
+  "/vercel/out"
+ ],
+ "steps": [
+  {
+   "tool": "browser_navigate",
+   "args": {
+    "url": "https://gitanalyze-eta.vercel.app/"
+   },
+   "note": "v1 step 1: open the home page"
+  },
+  {
+   "tool": "browser_snapshot",
+   "note": "v1 step 2: does the rankings table have rows?"
+  },
+  {
+   "tool": "browser_navigate",
+   "args": {
+    "url": "https://gitanalyze-eta.vercel.app/repo/anthropics/skills"
+   },
+   "note": "v1 step 3: open a report"
+  },
+  {
+   "tool": "browser_snapshot",
+   "note": "v1 step 3: did the report load?"
+  },
+  {
+   "tool": "browser_evaluate",
+   "args": {
+    "function": "() => { const w = document.getElementById('readmeWrap'); return w ? { readmePx: w.offsetHeight, note: document.getElementById('readmeNote').textContent } : 'no README section' }"
+   },
+   "note": "v1 step 4: README height before"
+  },
+  {
+   "click": "Load more",
+   "note": "v1 step 4: Load more",
+   "required": false
+  },
+  {
+   "tool": "browser_evaluate",
+   "args": {
+    "function": "() => { const w = document.getElementById('readmeWrap'); return w ? { readmePx: w.offsetHeight, note: document.getElementById('readmeNote').textContent } : 'no README section' }"
+   },
+   "note": "v1 step 4: README height after Load more"
+  },
+  {
+   "click": "Show less",
+   "note": "v1 step 4: Show less",
+   "required": false
+  },
+  {
+   "tool": "browser_evaluate",
+   "args": {
+    "function": "() => { const w = document.getElementById('readmeWrap'); return w ? { readmePx: w.offsetHeight, note: document.getElementById('readmeNote').textContent } : 'no README section' }"
+   },
+   "note": "v1 step 4: README height after Show less"
+  },
+  {
+   "tool": "browser_console_messages",
+   "note": "v1 step 5: console errors?"
+  },
+  {
+   "tool": "browser_take_screenshot",
+   "args": {
+    "filename": "/vercel/out/v1-report.png"
+   },
+   "note": "v1 step 6: screenshot"
+  },
+  {
+   "tool": "browser_close",
+   "note": ""
+  }
+ ]
+}
