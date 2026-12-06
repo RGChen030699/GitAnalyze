@@ -1,6 +1,15 @@
 # /check-live changelog
 
-`SKILL.md` is the current version. Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md).
+`SKILL.md` is the current version (v2.1). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md) and [`v2.md`](versions/v2.md).
+
+## v2.1 (2026-12-06)
+
+Found on run 3, a teammate running v2 in Claude Code on a laptop ([`docs/hw5/logs/check-live-v2-run3.md`](../../../docs/hw5/logs/check-live-v2-run3.md)). The verdict matched run 2, but one Playwright call failed and the report didn't say so.
+
+| # | Change | Why (evidence) |
+|---|---|---|
+| 1 | Refs are valid only until the page changes: take a new snapshot before each click, never reuse a ref (even a container's), and scope snapshots with a selector such as `#readmeMore` | Claude snapshotted the README controls as `f1e330`, clicked Load more (which re-renders them), then asked for `f1e330` again: `Error: Ref f1e330 not found in the current page snapshot. Try capturing new snapshot.` It recovered with `#readmeNote >> xpath=../..` and clicked Show less by the new ref `f1e498`. |
+| 2 | List every errored MCP tool call under the table: tool, error, action taken, whether the retry worked | Claude Code showed `Called playwright 15 times · 1 failed`, but the final report said nothing about it. All the values were right, but the evidence was incomplete. |
 
 ## v2 (2026-12-06)
 

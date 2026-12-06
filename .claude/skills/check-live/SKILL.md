@@ -4,9 +4,9 @@ description: Smoke-test the live GitAnalyze site (https://gitanalyze-eta.vercel.
 argument-hint: "[owner/name to check, default anthropics/skills]"
 ---
 
-# /check-live (v2)
+# /check-live (v2.1)
 
-Check production the way a visitor sees it, then report each check as **PASS**, **WARN** or **FAIL** with the measured value. The previous version and the reasons for every change are in `versions/v1.md` and `CHANGELOG.md`.
+Check production the way a visitor sees it, then report each check as **PASS**, **WARN** or **FAIL** with the measured value. Earlier versions are in `versions/` (v1, v2), and the reasons for every change are in `CHANGELOG.md`.
 
 Use only the Playwright MCP tools (`browser_*`). If they aren't available, stop and tell the user to approve `playwright` from `.mcp.json` and check `/mcp`.
 
@@ -76,7 +76,7 @@ Read the state with `browser_evaluate`:
          arrowHidden: document.getElementById('readmeEnd').hidden })
 ```
 
-Find buttons in a fresh `browser_snapshot` by role and name (`button "Load more"`), then `browser_click` by `ref`. At 1280×800 the rules give:
+Find buttons in a fresh `browser_snapshot` by role and name (`button "Load more"`), then `browser_click` by `ref`. **A ref is only valid until the page changes.** Every click re-renders the README controls, so take a new snapshot before each click and never reuse a ref, including a container ref, from an earlier snapshot. If you scope a snapshot to save space, scope it with a selector (`#readmeMore`), not an old ref. At 1280×800 the rules give:
 
 | Action | Expected |
 |---|---|
@@ -98,6 +98,8 @@ End with a table: check, value, PASS/WARN/FAIL. Then list every console error wi
 - **site**: the site's own code or files, such as a 404 for one of its files. Always report these.
 - **third party**: fonts, analytics and so on. Report them, but they don't fail the run.
 
+Then list every MCP tool call that returned an error (tool, error text, what you did, and whether the retry worked). Tool errors don't change a check's result if the retry measured it, but they must never be hidden.
+
 The run's result is the worst row. For each WARN or FAIL, add one line on the likely cause, drawn from the network and console evidence, not guessed.
 
 ## Constraints
@@ -105,4 +107,5 @@ The run's result is the worst row. For each WARN or FAIL, add one line on the li
 - Read-only: never submit forms, use the search box or change settings. Navigating and opening the README count as reading.
 - No `curl` or `fetch` outside the browser. What matters is what a visitor's browser sees.
 - If a check fails, rerun **only that check** once before reporting it, and say that you did. Never call something "flaky" without that rerun.
+- If a tool call errors (for example `Ref … not found in the current page snapshot`), take a fresh snapshot and retry once. Report it under the table either way.
 - Don't fix anything during a check. Report it, and offer the fix as a separate task.

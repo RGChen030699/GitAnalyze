@@ -25,6 +25,8 @@ It also added two habits: rerun a failing check once before calling it flaky, an
 
 The second run showed the difference. We fixed the favicon test-first, and v2 confirmed it on production: 0 console errors on both pages. All five README measurements matched the rules to the pixel. It also returned a WARN we hadn't asked about: the home page takes **5.2 seconds** to show its first rows, because it downloads about 1,600 ranked repositories in 16 requests one after another.
 
+A third run, in Claude Code on a laptop, matched run 2's README numbers to the pixel on a different machine. It also caught the skill hiding something. One Playwright call had failed: Claude reused an element reference after a click had re-rendered the controls. Claude recovered and every value was right, but the final report never mentioned the failure. v2.1 requires a fresh snapshot after every click and lists every errored tool call under the table.
+
 What became easier:
 
 - **"Is it live and working?" is now one command with a definite answer.** The table says exactly what was measured, so "it looks fine to me" is no longer the standard.

@@ -4,11 +4,12 @@ The skill and the MCP server work together: **`/check-live`** is a slash command
 
 | Deliverable | Where |
 |---|---|
-| **Custom skill** `/check-live` (v2) | [`.claude/skills/check-live/SKILL.md`](../../.claude/skills/check-live/SKILL.md) |
-| v1 | [`.claude/skills/check-live/versions/v1.md`](../../.claude/skills/check-live/versions/v1.md) |
-| What changed from v1 to v2, and why | [`.claude/skills/check-live/CHANGELOG.md`](../../.claude/skills/check-live/CHANGELOG.md) |
+| **Custom skill** `/check-live` (v2.1) | [`.claude/skills/check-live/SKILL.md`](../../.claude/skills/check-live/SKILL.md) |
+| v1 and v2 | [`.claude/skills/check-live/versions/`](../../.claude/skills/check-live/versions/) |
+| What changed in each version, and why | [`.claude/skills/check-live/CHANGELOG.md`](../../.claude/skills/check-live/CHANGELOG.md) |
 | Real task 1: v1 smoke-tests production | [`logs/check-live-v1-run1.md`](logs/check-live-v1-run1.md) |
 | Real task 2: v2 confirms a production fix | [`logs/check-live-v2-run2.md`](logs/check-live-v2-run2.md) |
+| Run 3: v2 in Claude Code on a laptop (led to v2.1) | [`logs/check-live-v2-run3.md`](logs/check-live-v2-run3.md), [`screenshots/`](screenshots/) |
 | **MCP configuration** (Playwright, project scope) | [`.mcp.json`](../../.mcp.json) |
 | MCP setup and what it enables | [`mcp-setup.md`](mcp-setup.md) |
 | MCP demo: README controls tested in a browser | [`logs/mcp-demo.md`](logs/mcp-demo.md), [`logs/mcp-shots/`](logs/mcp-shots/) |
@@ -33,7 +34,8 @@ The skill and the MCP server work together: **`/check-live`** is a slash command
 | `77da518` | `/check-live` v1 |
 | `440ed62` → `b65a3f0` | `[red]` → `[green]` favicon fix, found by run 1 |
 | `b9a06cb` | `/check-live` v2, written from run 1 |
-| this commit | Run 2 log, retrospective |
+| `3aa9069` | Run 2 log, retrospective |
+| this commit | v2.1 from run 3: fresh refs after each click, report errored tool calls |
 
 ## Screenshots to add
 
@@ -41,6 +43,6 @@ The logs are full transcripts. Claude produced them in a cloud workspace where C
 
 1. `/mcp` showing `playwright` connected.
 2. `/check-live` in the slash-command menu.
-3. A `/check-live` run ending with its PASS/WARN/FAIL table.
+3. ✅ A `/check-live` run ending with its PASS/WARN/FAIL table: [`screenshots/check-live-run3-summary.png`](screenshots/check-live-run3-summary.png), and its failed call: [`screenshots/check-live-run3-stale-ref-error.png`](screenshots/check-live-run3-stale-ref-error.png).
 
-Save them in `docs/hw5/screenshots/`.
+Save the rest in `docs/hw5/screenshots/`.
