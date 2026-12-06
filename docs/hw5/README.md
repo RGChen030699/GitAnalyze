@@ -37,12 +37,14 @@ The skill and the MCP server work together: **`/check-live`** is a slash command
 | `3aa9069` | Run 2 log, retrospective |
 | this commit | v2.1 from run 3: fresh refs after each click, report errored tool calls |
 
-## Screenshots to add
+## Screenshots (Claude Code 2.1.337 on a laptop)
 
-The logs are full transcripts. Claude produced them in a cloud workspace where Claude Code isn't signed in, and ran the browser in a Vercel Sandbox, because the workspace's network blocks `vercel.app`. The interactive screenshots come from a local terminal:
+| What it shows | Screenshot |
+|---|---|
+| On first start in the repo, Claude Code finds `playwright` in `.mcp.json` and asks for approval | [`mcp-approval-prompt.png`](screenshots/mcp-approval-prompt.png) |
+| `/mcp`: `playwright` connected under **Project MCPs** (`/Users/rgchen/GitAnalyze/.mcp.json`), 25 tools | [`mcp-playwright-connected.png`](screenshots/mcp-playwright-connected.png) |
+| `/check-live` in the slash-command menu, with its description from the skill's metadata | [`check-live-in-slash-menu.png`](screenshots/check-live-in-slash-menu.png) |
+| A full `/check-live` run (run 3) and its PASS/WARN/FAIL table | [`check-live-run3-summary.png`](screenshots/check-live-run3-summary.png) |
+| The failed tool call in run 3 that led to v2.1 | [`check-live-run3-stale-ref-error.png`](screenshots/check-live-run3-stale-ref-error.png) |
 
-1. `/mcp` showing `playwright` connected.
-2. `/check-live` in the slash-command menu.
-3. ✅ A `/check-live` run ending with its PASS/WARN/FAIL table: [`screenshots/check-live-run3-summary.png`](screenshots/check-live-run3-summary.png), and its failed call: [`screenshots/check-live-run3-stale-ref-error.png`](screenshots/check-live-run3-stale-ref-error.png).
-
-Save the rest in `docs/hw5/screenshots/`.
+The other logs are full transcripts. Claude produced them in a cloud workspace and drove the browser from a Vercel Sandbox, because that workspace's network blocks `vercel.app`.

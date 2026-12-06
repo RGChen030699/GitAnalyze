@@ -41,9 +41,9 @@ You need Node 18 or newer (`node --version`) and Claude Code.
    }
    ```
 
-3. Start `claude` in the repo. Claude Code asks whether to trust the project's MCP servers; approve `playwright`. Until then, `claude mcp list` shows it as `⏸ Pending approval (run claude to approve)`.
+3. Start `claude` in the repo. Claude Code asks whether to trust the project's MCP servers; choose **Use this MCP server** ([screenshot](screenshots/mcp-approval-prompt.png)). Until then, `claude mcp list` shows it as `⏸ Pending approval (run claude to approve)`. If `git pull` seems to bring nothing, check you're on `main`: on another branch, the pull updates `origin/main` but not your files, so `.mcp.json` never appears. That happened during setup.
 
-4. Run `/mcp` inside Claude Code. `playwright` should show as connected, with tools such as `browser_navigate`, `browser_click`, `browser_snapshot` and `browser_take_screenshot`.
+4. Run `/mcp` inside Claude Code. `playwright` should show as connected under **Project MCPs** ([screenshot](screenshots/mcp-playwright-connected.png)), with tools such as `browser_navigate`, `browser_click`, `browser_snapshot` and `browser_take_screenshot`. `@latest` currently exposes 25 tools; version 0.0.68, used in the cloud runs, has 22.
 
 5. The first run downloads the package through `npx`. If Playwright says no browser is installed, run `npx playwright install chrome` once.
 
