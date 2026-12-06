@@ -1,14 +1,14 @@
 ---
-name: ship
+name: deploy
 description: Check, commit, merge and push a finished GitAnalyze change to main, then confirm Vercel deployed it. Use when a change is done and the user says ship it, push it, deploy it or make it live. Stops at the first failed check.
 argument-hint: "[optional commit summary]"
 ---
 
-# /ship (v2.2)
+# /deploy (v2.3)
 
 Take a finished change from the working tree to a confirmed production deploy. Every step must pass before the next one starts. If a step fails, stop, show the failing output and say what would fix it. Don't push around a failure.
 
-Earlier versions are in `versions/` (v1, v2, v2.1), and the reason for every change is in `CHANGELOG.md`.
+Earlier versions are in `versions/` (v1, v2, v2.1; named `/ship` until v2.3), and the reason for every change is in `CHANGELOG.md`.
 
 ## 1. Look at everything that would ship
 
@@ -101,7 +101,7 @@ For you: <migration command / hard refresh / nothing>
 
 ## Constraints
 
-- Stop at the first failure. Never skip, weaken or edit a test to get through `/ship`. If a test itself is wrong, say so and ask first.
+- Stop at the first failure. Never skip, weaken or edit a test to get through `/deploy`. If a test itself is wrong, say so and ask first.
 - Never push a red suite, a `[red]` tip, secrets, or a diverged `main`.
 - Never force-push, rebase shared history or run `migrate` against production.
 - Say plainly where the checks ran (local venv, sandbox, CI) and what wasn't checked.

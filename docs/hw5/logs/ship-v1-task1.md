@@ -1,8 +1,10 @@
 # /ship v1, task 1: ship the Playwright MCP setup
 
-**Date:** 2026-12-06 · **Skill:** [`versions/v1.md`](../../../.claude/skills/ship/versions/v1.md) (commit `8dd019b`) · **Change shipped:** `.mcp.json` and `docs/hw5/mcp-setup.md` (commit `70c832a`)
+> The skill was named `/ship` during these runs. It was renamed `/deploy` in v2.3 because Claude Code 2.1.337 added a built-in `/ship` (see the [changelog](../../../.claude/skills/deploy/CHANGELOG.md)).
 
-Claude ran v1 step by step on a real change, in a cloud workspace, and kept every command and its output. Notes marked **Finding** became v2 changes (see [`CHANGELOG.md`](../../../.claude/skills/ship/CHANGELOG.md)).
+**Date:** 2026-12-06 · **Skill:** [`versions/v1.md`](../../../.claude/skills/deploy/versions/v1.md) (commit `8dd019b`) · **Change shipped:** `.mcp.json` and `docs/hw5/mcp-setup.md` (commit `70c832a`)
+
+Claude ran v1 step by step on a real change, in a cloud workspace, and kept every command and its output. Notes marked **Finding** became v2 changes (see [`CHANGELOG.md`](../../../.claude/skills/deploy/CHANGELOG.md)).
 
 ## The change
 

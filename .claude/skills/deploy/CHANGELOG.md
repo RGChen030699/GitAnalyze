@@ -1,6 +1,12 @@
-# /ship changelog
+# /deploy changelog (named /ship until v2.3)
 
-`SKILL.md` is the current version (v2.2). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md), [`v2.md`](versions/v2.md) and [`v2.1.md`](versions/v2.1.md).
+`SKILL.md` is the current version (v2.3). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md), [`v2.md`](versions/v2.md) and [`v2.1.md`](versions/v2.1.md).
+
+## v2.3 (2026-12-06)
+
+| # | Change | Why (evidence) |
+|---|---|---|
+| 1 | Renamed `/ship` → `/deploy` (folder, `name`, headings) | On a teammate's machine, Claude Code 2.1.337 refused to load the skill: "⚠ Not loaded: your /ship. Rename it or set CLAUDE_CODE_DISABLE_SHIP=1". It now has a built-in `/ship`. Turning the built-in off (`skillOverrides`) would mean every user changes their settings, so the project skill takes an unclaimed name instead. The steps themselves are unchanged. |
 
 ## v2.2 (2026-12-06)
 

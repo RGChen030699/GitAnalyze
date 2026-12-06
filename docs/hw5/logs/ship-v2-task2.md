@@ -1,6 +1,8 @@
 # /ship v2, task 2: fix the daily AI-scan crash
 
-**Date:** 2026-12-06 · **Skill:** [`SKILL.md`](../../../.claude/skills/ship/SKILL.md) v2 (commit `cbe47f3`) · **Change shipped:** `9f6c474` [red] → `090ef10` [green]
+> The skill was named `/ship` during these runs. It was renamed `/deploy` in v2.3 because Claude Code 2.1.337 added a built-in `/ship` (see the [changelog](../../../.claude/skills/deploy/CHANGELOG.md)).
+
+**Date:** 2026-12-06 · **Skill:** [`SKILL.md`](../../../.claude/skills/deploy/SKILL.md) v2 (commit `cbe47f3`) · **Change shipped:** `9f6c474` [red] → `090ef10` [green]
 
 ## The bug
 
