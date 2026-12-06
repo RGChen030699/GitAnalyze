@@ -21,7 +21,7 @@
 | `cbe47f3` | `/ship` v2, written from the v1 run |
 | `9f6c474` → `090ef10` | `[red]` → `[green]` fix for the AI-scan crash, shipped with v2 |
 | `83075a3` | v2.1, MCP demo, retrospective, shipped with v2.1 |
-| this commit | v2.2 (count only deploy statuses newer than the push), shipped with v2.2 |
+| `d0bab43` | v2.2 (count only deploy statuses newer than the push), shipped with v2.2 (run 4) |
 
 ## Screenshots to add
 

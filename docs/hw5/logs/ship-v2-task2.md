@@ -159,3 +159,15 @@ The Vercel API confirmed two deployments of `83075a3`: a preview (`target: null`
 
 **v2.2** records the push time and counts only statuses newer than it. On this commit, that filter returns nothing for a poll before 18:26:01 and both production statuses afterwards.
 
+
+## Run 4: v2.2 ships itself
+
+Same setup as run 3: the branch `hw5-ship-v22` was pushed first so the sandbox could run the checks (`520 passed`, `ℹ pass 40`, `ℹ fail 0`, ruff, format and mypy clean, `No changes detected`), so a finished preview was already sitting on the commit. v2.2 recorded the push time and counted only newer statuses:
+
+```text
+pushed at 2026-12-06T18:28:01Z
+18:28:03 newer-than-push contexts/success: 0 0   ← preview successes from 18:27:30/33 ignored
+18:28:09 newer-than-push contexts/success: 2 0   ← production pending
+18:28:19 newer-than-push contexts/success: 2 1
+18:28:25 newer-than-push contexts/success: 2 2   ← production live
+```
