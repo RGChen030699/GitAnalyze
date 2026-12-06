@@ -1,5 +1,6 @@
 """F4 detection rules: pure functions, no network or database."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -425,3 +426,18 @@ def test_F4_a_skills_own_dependency_files_do_not_make_the_repo_an_mcp_server() -
         "skills/mcp-builder/scripts/requirements.txt": "mcp>=1.0\n",
     }
     assert panel(entries, files)["mcp_server"] == []
+
+
+def test_F4_panel_drops_null_characters_postgres_cannot_store() -> None:
+    # A double-quoted YAML "\0" decodes to a null character, which a Postgres JSON column
+    # rejects; one such skill crashed the daily refresh_ai job (Dec 2026).
+    description = '"Covers magic bytes (PNG header on PHP), null byte (shell.php\\0.jpg) tricks."'
+    result = panel(
+        [blob("skills/upload/SKILL.md")],
+        {"skills/upload/SKILL.md": skill_md("upload", description)},
+    )
+
+    assert result["skills"][0]["description"] == (
+        "Covers magic bytes (PNG header on PHP), null byte (shell.php.jpg) tricks."
+    )
+    assert "\\u0000" not in json.dumps(result)
