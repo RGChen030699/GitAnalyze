@@ -10,6 +10,7 @@ The skill and the MCP server work together: **`/check-live`** is a slash command
 | Real task 1: v1 smoke-tests production | [`logs/check-live-v1-run1.md`](logs/check-live-v1-run1.md) |
 | Real task 2: v2 confirms a production fix | [`logs/check-live-v2-run2.md`](logs/check-live-v2-run2.md) |
 | Run 3: v2 in Claude Code on a laptop (led to v2.1) | [`logs/check-live-v2-run3.md`](logs/check-live-v2-run3.md), [`screenshots/`](screenshots/) |
+| Run 4: v2.1 in Claude Code (rerun rule and fresh refs working) | [`logs/check-live-v2.1-run4.md`](logs/check-live-v2.1-run4.md) |
 | **MCP configuration** (Playwright, project scope) | [`.mcp.json`](../../.mcp.json) |
 | MCP setup and what it enables | [`mcp-setup.md`](mcp-setup.md) |
 | MCP demo: README controls tested in a browser | [`logs/mcp-demo.md`](logs/mcp-demo.md), [`logs/mcp-shots/`](logs/mcp-shots/) |
@@ -46,5 +47,7 @@ The skill and the MCP server work together: **`/check-live`** is a slash command
 | `/check-live` in the slash-command menu, with its description from the skill's metadata | [`check-live-in-slash-menu.png`](screenshots/check-live-in-slash-menu.png) |
 | A full `/check-live` run (run 3) and its PASS/WARN/FAIL table | [`check-live-run3-summary.png`](screenshots/check-live-run3-summary.png) |
 | The failed tool call in run 3 that led to v2.1 | [`check-live-run3-stale-ref-error.png`](screenshots/check-live-run3-stale-ref-error.png) |
+| A v2.1 run: a FAIL rerun once and reported as WARN with both numbers; 0 failed tool calls | [`check-live-run4-v2.1-report.png`](screenshots/check-live-run4-v2.1-report.png) |
+| The Chrome window the MCP server drove, caught on "Loading…" | [`check-live-run4-browser-driven-by-mcp.png`](screenshots/check-live-run4-browser-driven-by-mcp.png) |
 
 The other logs are full transcripts. Claude produced them in a cloud workspace and drove the browser from a Vercel Sandbox, because that workspace's network blocks `vercel.app`.
