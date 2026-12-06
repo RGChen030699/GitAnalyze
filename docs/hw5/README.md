@@ -15,7 +15,7 @@ The skill and the MCP server work together: **`/check-live`** is a slash command
 | MCP setup and what it enables | [`mcp-setup.md`](mcp-setup.md) |
 | MCP demo: README controls tested in a browser | [`logs/mcp-demo.md`](logs/mcp-demo.md), [`logs/mcp-shots/`](logs/mcp-shots/) |
 | Exact MCP calls behind the runs | [`logs/mcp_run.py`](logs/mcp_run.py), [`logs/check-live-plan-v1.json`](logs/check-live-plan-v1.json), [`logs/check-live-plan-v2.json`](logs/check-live-plan-v2.json) |
-| **Retrospective** | [`retrospective.md`](retrospective.md) |
+| **Retrospective** | [`retrospective.md`](retrospective.md) · PDF with the deliverable links: [`HW5-Retrospective-GitAnalyze.pdf`](HW5-Retrospective-GitAnalyze.pdf) |
 
 ## What the two runs found
 
