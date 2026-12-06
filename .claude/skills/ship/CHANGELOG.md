@@ -1,6 +1,15 @@
 # /ship changelog
 
-`SKILL.md` is the current version. Earlier versions are kept in `versions/`.
+`SKILL.md` is the current version (v2.1). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md) and [`v2.md`](versions/v2.md).
+
+## v2.1 (2026-12-06)
+
+Two fixes found while running v2 on task 2 ([`docs/hw5/logs/ship-v2-task2.md`](../../../docs/hw5/logs/ship-v2-task2.md)).
+
+| # | Change | Why (evidence) |
+|---|---|---|
+| 1 | A missing summary line counts as "not verified"; match `pass`/`fail` without the `#` prefix | The sandbox's Node 24 prints `ℹ pass 40`, so a `grep '^# '` filter printed nothing. v2's summary-line rule caught it, but the instruction itself only showed the Node 22 form. |
+| 2 | Ignore the combined commit `.state`; wait for both Vercel contexts | At 18:20:07 the combined state was `success` while `gitanalyze-frontend` was still `pending`. |
 
 ## v2 (2026-12-06)
 

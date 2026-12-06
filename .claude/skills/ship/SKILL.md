@@ -4,11 +4,11 @@ description: Check, commit, merge and push a finished GitAnalyze change to main,
 argument-hint: "[optional commit summary]"
 ---
 
-# /ship (v2)
+# /ship (v2.1)
 
 Take a finished change from the working tree to a confirmed production deploy. Every step must pass before the next one starts. If a step fails, stop, show the failing output and say what would fix it. Don't push around a failure.
 
-The previous version and the reasons for each change are in `versions/v1.md` and `CHANGELOG.md`.
+Earlier versions are in `versions/` (v1, v2), and the reason for every change is in `CHANGELOG.md`.
 
 ## 1. Look at everything that would ship
 
@@ -52,7 +52,7 @@ mypy backend
 python backend/manage.py makemigrations --check --dry-run   # must say "No changes detected"
 ```
 
-Judge each check by its summary line (`519 passed`, `# fail 0`, `All checks passed!`, `Success: no issues`, `No changes detected`), not only by its exit code. Report the counts.
+Judge each check by its summary line (`519 passed`, `fail 0`, `All checks passed!`, `Success: no issues`, `No changes detected`), not only by its exit code. A missing summary line means the check is **not verified**, never that it passed. Node prints `# pass 40` on Node 22 and `ℹ pass 40` on Node 24, so match `pass`/`fail` without the prefix. Report the counts.
 
 ## 4. Commit
 
@@ -69,7 +69,7 @@ Judge each check by its summary line (`519 passed`, `# fail 0`, `All checks pass
 
 ## 6. Confirm the deploy
 
-Pushing is not shipping. Vercel builds both projects from `main`. Poll the commit status until it leaves `pending` (check every 10 seconds, give up after 5 minutes):
+Pushing is not shipping. Vercel builds both projects from `main`. Poll the commit status every 10 seconds until **both** Vercel contexts report, and give up after 5 minutes. Ignore the combined `.state`: it can read `success` while one project hasn't reported yet.
 
 ```bash
 gh api repos/RGChen030699/GitAnalyze/commits/<sha>/status \
