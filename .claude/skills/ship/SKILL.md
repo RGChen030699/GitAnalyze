@@ -4,11 +4,11 @@ description: Check, commit, merge and push a finished GitAnalyze change to main,
 argument-hint: "[optional commit summary]"
 ---
 
-# /ship (v2.1)
+# /ship (v2.2)
 
 Take a finished change from the working tree to a confirmed production deploy. Every step must pass before the next one starts. If a step fails, stop, show the failing output and say what would fix it. Don't push around a failure.
 
-Earlier versions are in `versions/` (v1, v2), and the reason for every change is in `CHANGELOG.md`.
+Earlier versions are in `versions/` (v1, v2, v2.1), and the reason for every change is in `CHANGELOG.md`.
 
 ## 1. Look at everything that would ship
 
@@ -69,13 +69,16 @@ Judge each check by its summary line (`519 passed`, `fail 0`, `All checks passed
 
 ## 6. Confirm the deploy
 
-Pushing is not shipping. Vercel builds both projects from `main`. Poll the commit status every 10 seconds until **both** Vercel contexts report, and give up after 5 minutes. Ignore the combined `.state`: it can read `success` while one project hasn't reported yet.
+Pushing is not shipping. Vercel builds both projects from `main`. Note the push time (`date -u +%Y-%m-%dT%H:%M:%SZ`) **before** `git push`, then poll every 10 seconds, giving up after 5 minutes, until both Vercel contexts have a status **newer than the push**:
 
 ```bash
-gh api repos/RGChen030699/GitAnalyze/commits/<sha>/status \
-  --jq '.state, (.statuses[] | "\(.context): \(.state) \(.description)")'
+gh api "repos/RGChen030699/GitAnalyze/commits/<sha>/statuses?per_page=50" --jq '
+  [.[] | select(.context | startswith("Vercel")) | select(.updated_at > "<push time>")]
+  | group_by(.context) | map(max_by(.updated_at))
+  | .[] | "\(.context): \(.state) \(.updated_at)"'
 ```
 
+- Only statuses after the push count. If the same commit was pushed to a branch first (for example, to run the checks in a sandbox), Vercel already built a **preview** of it, and that preview's `success` sits on the same commit until production reports `pending` a few seconds after the push. The combined `.state` mixes both, so ignore it.
 - `success` for both `Vercel – gitanalyze-frontend` and `Vercel – gitanalyze-backend` means it's live.
 - `failure` or `error`: report it with the status's `target_url` and say the change is **not** live.
 - No `gh`: say the push went out but the deploy wasn't confirmed, and give the Vercel dashboard as the place to check.

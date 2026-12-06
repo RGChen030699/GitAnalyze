@@ -95,7 +95,7 @@ Vercel – gitanalyze-backend: success Deployment has completed
 Vercel – gitanalyze-frontend: pending Vercel is deploying your app
 ```
 
-The combined `state` briefly read `success` while the frontend was still deploying, because only the backend had reported at that moment. v2 requires **both** Vercel statuses, so Claude kept polling each one:
+The combined `state` briefly read `success` while the frontend was still deploying. v2 requires **both** Vercel statuses, so Claude kept polling each one:
 
 ```text
 18:20:24 contexts/success: 2 1
@@ -105,6 +105,19 @@ Vercel – gitanalyze-backend: success Deployment has completed
 ```
 
 This became v2.1, change 2: never use the combined state.
+
+**Correction (found in run 3).** The status history shows what that first `success` really was:
+
+```text
+18:18:56  pending  frontend + backend   ← preview build of branch fix-ai-null-chars
+18:19:10  success  frontend + backend   ← preview finished
+18:20:05  git push origin main
+18:20:08  pending  frontend + backend   ← production build starts
+18:20:11  success  frontend             ← production
+18:20:25  success  backend              ← production
+```
+
+The early `success` at 18:20:07 came from the **preview** of the same commit, built when the branch was pushed for the sandbox run. The final confirmation at 18:20:34 was production, so this change really was live, but only by timing.
 
 ## Steps 7–8: hand-off and report
 
@@ -126,3 +139,23 @@ so the first run with the fix is tomorrow's 09:00 UTC job; check that "Scan AI c
 | Frontend tests and migrations | Not run | Run: 40 passed, "No changes detected" |
 | Deploy | "Shipped" while both deploys were pending | Waited for both statuses; caught a misleading combined `success` |
 | Hand-off | None | Migrations checked; told when the job will prove the fix |
+
+## Run 3: v2.1 ships the HW5 docs
+
+Claude shipped this folder, the MCP demo and v2.1 with v2.1 itself (commit `83075a3`). Checks in the sandbox: `520 passed`, `ℹ pass 40`, `ℹ fail 0` (the v2.1 Node fix matched Node 24 this time), ruff, format and mypy clean, `No changes detected`.
+
+The deploy check failed in a new way. The first poll, at the second of the push (18:25:58), already showed both Vercel contexts as `success`, which is too fast for a build. The status history showed why:
+
+```text
+18:25:13  pending  ← preview of branch hw5-docs (pushed for the sandbox run)
+18:25:24  success  ← preview finished
+18:25:58  git push origin main; v2.1 reads "success": the preview's
+18:26:01  pending  ← production starts
+18:26:04  success  frontend (production, dpl_CoCNDdy7…)
+18:26:15  success  backend (production)
+```
+
+The Vercel API confirmed two deployments of `83075a3`: a preview (`target: null`, branch `hw5-docs`) and production (`target: production`, branch `main`). Production did go live 17 seconds later, but v2.1 had no way to tell the two apart.
+
+**v2.2** records the push time and counts only statuses newer than it. On this commit, that filter returns nothing for a poll before 18:26:01 and both production statuses afterwards.
+

@@ -1,6 +1,14 @@
 # /ship changelog
 
-`SKILL.md` is the current version (v2.1). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md) and [`v2.md`](versions/v2.md).
+`SKILL.md` is the current version (v2.2). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md), [`v2.md`](versions/v2.md) and [`v2.1.md`](versions/v2.1.md).
+
+## v2.2 (2026-12-06)
+
+Found while shipping the HW5 docs with v2.1 ([`docs/hw5/logs/ship-v2-task2.md`](../../../docs/hw5/logs/ship-v2-task2.md#run-3-v21-ships-the-hw5-docs)).
+
+| # | Change | Why (evidence) |
+|---|---|---|
+| 1 | Record the push time and count only Vercel statuses newer than it | The commit was first pushed to `hw5-docs` for the sandbox run, so Vercel built a preview of it. Right after `git push origin main` (18:25:58), v2.1 read the preview's `success` statuses from 18:25:22 and called it live. Production only went `pending` at 18:26:01 and finished at 18:26:15. |
 
 ## v2.1 (2026-12-06)
 
@@ -9,7 +17,7 @@ Two fixes found while running v2 on task 2 ([`docs/hw5/logs/ship-v2-task2.md`](.
 | # | Change | Why (evidence) |
 |---|---|---|
 | 1 | A missing summary line counts as "not verified"; match `pass`/`fail` without the `#` prefix | The sandbox's Node 24 prints `ℹ pass 40`, so a `grep '^# '` filter printed nothing. v2's summary-line rule caught it, but the instruction itself only showed the Node 22 form. |
-| 2 | Ignore the combined commit `.state`; wait for both Vercel contexts | At 18:20:07 the combined state was `success` while `gitanalyze-frontend` was still `pending`. |
+| 2 | Ignore the combined commit `.state`; wait for both Vercel contexts | At 18:20:07 the combined state was `success` while production hadn't started. Rechecking the status history later showed those were the finished **preview** builds from the branch push (fixed properly in v2.2). |
 
 ## v2 (2026-12-06)
 
