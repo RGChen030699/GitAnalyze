@@ -11,12 +11,19 @@ This is my individual HW5 work on the `hw5-yue` branch. The reflection is in [re
 | Run logs, `/check-spec` | 1. [v1 on F2](logs/check-spec-v1-F2.md) · 2. [v2 on F2](logs/check-spec-v2-F2.md) · 3. [v2 on F4, with issues](logs/check-spec-v2-F4.md) |
 | Run logs, `/check-api` | 4. [v1 run 0 (blocked)](logs/check-api-v1-run0-blocked.md) · 5. [v2 local](logs/check-api-v2-local.md) · 6. [v2 production](logs/check-api-v2-production.md) |
 | GitHub MCP | Setup: [`mcp-setup.md`](mcp-setup.md). Issues filed through it: [#3](https://github.com/RGChen030699/GitAnalyze/issues/3), [#4](https://github.com/RGChen030699/GitAnalyze/issues/4) |
-| Screenshots | `docs/hw5-yue/screenshots/` |
+| Screenshots | [`screenshots/`](screenshots/), listed [below](#screenshots) |
 | Commits | Listed below |
 
 ## How the parts fit
 
 `/check-spec` reads one feature's spec and the code, and finds the gaps between them: what is tested, and what the user actually sees. `/check-api` checks the running API, local or on Vercel, from a fixed probe that I run myself. The GitHub MCP turns verified findings into issues: `/check-spec --file-issues` searches for duplicates first, shows a draft, and creates an issue only after I say yes to that draft.
+
+## Screenshots
+
+| File | What it shows | Step or log |
+|---|---|---|
+| [`check-spec-in-slash-menu.png`](screenshots/check-spec-in-slash-menu.png) | Claude Code's slash menu after typing `/check`: `/check-spec` is listed with its description, so the skill is installed. Above it, the summary of the first two commits, `12c92f6` (skill v1) and `6bfee7b` (MCP setup) | `/check-spec` v1 setup, before the [v1 run on F2](logs/check-spec-v1-F2.md); MCP setup in [`mcp-setup.md`](mcp-setup.md) |
+| [`check-spec-f4-issue-draft-2-prompt.png`](screenshots/check-spec-f4-issue-draft-2-prompt.png) | Draft 2 of 3 from `/check-spec F4 --file-issues`: title, `bug` label, spec quote, `file:line` evidence, test run, and the "Create this issue? (yes / no)" question. Nothing is created until I answer | [v2 on F4, with issues](logs/check-spec-v2-F4.md), "Issue creation"; became [#4](https://github.com/RGChen030699/GitAnalyze/issues/4) |
 
 ## Commits on `hw5-yue`, oldest first
 
