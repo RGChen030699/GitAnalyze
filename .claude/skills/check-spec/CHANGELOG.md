@@ -2,6 +2,26 @@
 
 `SKILL.md` is the current version (v2). Earlier versions are kept in `versions/`: [`v1.md`](versions/v1.md) and [`v2.md`](versions/v2.md).
 
+## Known issues in v2 (v3 candidates)
+
+From the first v2 run on F2 ([`docs/hw5-yue/logs/check-spec-v2-F2.md`](../../../docs/hw5-yue/logs/check-spec-v2-F2.md), §3.6). `SKILL.md` is unchanged; these are candidates, not decisions.
+
+1. [Pointer rows look clean](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): `rule:strings` reads PASS/PASS with eight string defects in its note, and `rule:provenance` shows Shown PASS while pointing to the AC8 FAIL.
+2. [AC6 overstated again](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): Tested PASS, but the test asserts only `contributors` and `stars`. v1 P6 again, so change 1 didn't fix it.
+3. [AC4 and AC1 colours unchecked](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): "amber" and "red" were asserted without reading the `--warn` and `--bad` tokens. The v2 deferral of P7 says Shown "reads code down to the CSS token", but the run didn't.
+4. [Data-only rows pad Shown PASS](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): R1, R2 and M1–M4 get Shown PASS for display checks that couldn't fail.
+5. [V2 and V3 judged inconsistently](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): both are "return …" data rules, but V3 got Shown WARN for page wording that belongs under `field:Last release`.
+6. [Edge cases that need no code](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): `edge:mirrors` got Tested FAIL for "no test", plus an inferred Shown PASS that should have been UNVERIFIED.
+7. [v1's exceptions finding dropped](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): the F1 view path (rate limit → 500) was neither re-checked nor listed under "Related, out of scope".
+8. [Pytest count isn't about F2](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): "104 passed" includes every test in the cited files, including F0, F1, F3 and F8 ones. Running `-k` on the cited test names would scope it.
+9. [AC8 "hover" unverified](../../../docs/hw5-yue/logs/check-spec-v2-F2.md#36-what-v2-still-got-wrong): "opens on click, not hover" rests on one `click` listener; other handlers weren't ruled out.
+
+**Proposed v3 change (items 1 and 4):** add two column values beside PASS/WARN/FAIL/UNVERIFIED, both kept out of the counts:
+- `SEE F2.x` for a pointer row whose defect is counted in another row
+- `API` for Shown on a data-only rule, where nothing is displayed
+
+The counts line would then report them separately, e.g. `Shown: N PASS, … · N SEE, N API`, so PASS means a check that could have failed and didn't.
+
 ## v2 (2026-12-06)
 
 Written from "Problems with v1" in the F2 run log ([`docs/hw5-yue/logs/check-spec-v1-F2.md`](../../../docs/hw5-yue/logs/check-spec-v1-F2.md), §3). The log lists 21 problems. They fall into six themes, and v2 fixes the five that changed a verdict or the count. "P2" means problem 2 in that log.
