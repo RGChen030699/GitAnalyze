@@ -91,10 +91,10 @@ At first no issue was created. Draft 1 was shown with "Create this issue? (yes /
 | Draft | Row | Decision | Result |
 |---|---|---|---|
 | 1 | `F4.field:Contains scripts` | **Yes**, after adding a note to the body (below) | Created: https://github.com/RGChen030699/GitAnalyze/issues/3 |
-| 2 | `F4.field:Standard format` | No answer yet: shown in full, then the user asked to commit the log | Not created; `issue_write` not called |
+| 2 | `F4.field:Standard format` | **Yes**, as drafted (answered after commit `e9bd7fa`) | Created: https://github.com/RGChen030699/GitAnalyze/issues/4 |
 | 3 | `F4.edge:archived` | **No** (a missing test isn't a user-facing defect) | Not created; `issue_write` not called |
 
-At the time of this commit, one `issue_write` call was made (call 5 below) and one issue exists: https://github.com/RGChen030699/GitAnalyze/issues/3.
+In total, two `issue_write` calls were made (calls 5 and 6 below) and two issues exist: https://github.com/RGChen030699/GitAnalyze/issues/3 and https://github.com/RGChen030699/GitAnalyze/issues/4.
 
 **Draft 1 change before creating.** The user asked for this line in the body: "Note: commit 02f51a0 deliberately counts only code files as scripts, so the data-only scripts/ folder case is a spec-vs-code decision for the team, not necessarily a bug." Before adding it, the run checked that `02f51a0` exists: `fix(F4): count only code files as scripts; ignore a skill's own dependency files for MCP [green]`, which changes `backend/ai_capabilities/rules.py`.
 
@@ -103,6 +103,7 @@ At the time of this commit, one `issue_write` call was made (call 5 below) and o
 | # | Tool | Arguments | Result |
 |---|---|---|---|
 | 5 | `mcp__github__issue_write` | method `create`, owner `RGChen030699`, repo `GitAnalyze`, title `F4.field:Contains scripts: amber note is panel-wide with different wording, not per skill`, labels `["bug"]`, body = draft 1 + the 02f51a0 note | `{"issue":{"id":"6837248506","url":"https://github.com/RGChen030699/GitAnalyze/issues/3"},"method":"create"}` |
+| 6 | `mcp__github__issue_write` | method `create`, owner `RGChen030699`, repo `GitAnalyze`, title `F4.field:Standard format: wording differs from spec, and a header with no name passes the name check`, labels `["bug"]`, body = draft 2 as shown | `{"issue":{"id":"6837287157","url":"https://github.com/RGChen030699/GitAnalyze/issues/4"},"method":"create"}` |
 
 **Draft 1, as created (issue #3)**
 
@@ -124,7 +125,7 @@ At the time of this commit, one `issue_write` call was made (call 5 below) and o
   >
   > Found by `/check-spec F4 --file-issues` (v2), 2026-12-06.
 
-**Draft 2 (shown, waiting for an answer)**
+**Draft 2, as created (issue #4)**
 
 - **Title:** `F4.field:Standard format: wording differs from spec, and a header with no name passes the name check`
 - **Label:** `bug`
