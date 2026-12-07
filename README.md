@@ -69,7 +69,7 @@ ruff check . && ruff format --check .
 mypy backend
 ```
 
-Tests use recorded GitHub responses in `backend/tests/fixtures/` and never call the live API. [TODO: no workflow in `.github/workflows/` runs the tests on push.]
+Tests use recorded GitHub responses in `backend/tests/fixtures/` and never call the live API.
 
 ## Project structure
 
@@ -97,10 +97,6 @@ The app runs on Vercel as two parts:
 - **Backend:** the root `vercel.json` builds `api/index.py` with `@vercel/python` and routes `/api/*` to Django.
 - **Frontend:** `frontend/vercel.json` serves the static pages, maps `/repo/:owner/:name`, `/compare` and `/about` to their HTML files, and forwards `/api/*` to `https://gitanalyze-backend.vercel.app`.
 
-On Vercel, `DEBUG` is off by default, and `DJANGO_SECRET_KEY` must be set. The database is set with `DATABASE_URL` (the workflow describes it as a Neon connection URL). [TODO: the Vercel project settings, such as each project's root directory and environment variables, aren't in the repo.]
+On Vercel, `DEBUG` is off by default, and `DJANGO_SECRET_KEY` must be set. The database is set with `DATABASE_URL` (the workflow describes it as a Neon connection URL).
 
 **Daily refresh.** `.github/workflows/refresh-rankings.yml` runs at 9:00 UTC, with backup checks at 9:25 and 9:50 that run only if no refresh has succeeded that day. It can also be started by hand. It runs `refresh_rankings --limit 1000`, `refresh_trending` and `refresh_ai` against the production database. It needs the repository secrets `DATABASE_URL` and `GH_API_TOKEN`; the token is passed to the app as `GITHUB_TOKEN`, because GitHub doesn't allow secret names that start with `GITHUB_`.
-
-## Team
-
-Yue and Richard Chen.
