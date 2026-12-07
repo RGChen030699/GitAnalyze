@@ -6,7 +6,7 @@ GitAnalyze shows real GitHub data about open-source repositories and AI skills, 
 
 ## Features
 
-Specs are in [`docs/prd/`](docs/prd/). The status below comes from reading the code. Only F2 and F4 have been audited against their specs (see [`docs/hw5-yue/logs/`](docs/hw5-yue/logs/)).
+Specs are in [`docs/prd/`](docs/prd/). The status below comes from reading the code.
 
 | Feature | Status | In the code |
 |---|---|---|
@@ -24,13 +24,6 @@ Specs are in [`docs/prd/`](docs/prd/). The status below comes from reading the c
 ## Data sources and non-goals
 
 GitAnalyze reads only the GitHub REST and GraphQL APIs, `raw.githubusercontent.com`, and the GitHubTrendingRSS feed.
-
-What it doesn't do (from [PRD §6](docs/prd/PRD.md)):
-
-- **No scraping** of github.com pages. GitHub Trending is read only through the RSS feed.
-- **No usage numbers.** GitHub has no usage data, so it shows adoption signals such as forks and contributors instead.
-- **No quality score for AI skills.** It shows trust signals, never a verdict.
-- No real-time data (rankings refresh daily), no 5- or 10-year ranking windows, and no use of the stargazer list endpoint, GH Archive, BigQuery, ClickHouse or OSS Insight data.
 
 ## Tech stack
 
