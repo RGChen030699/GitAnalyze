@@ -86,13 +86,25 @@ The skill's search step asks for the query `repo:RGChen030699/GitAnalyze is:issu
 
 ### Issue creation
 
-**No issue was created, and `mcp__github__issue_write` was never called.**
+At first no issue was created. Draft 1 was shown with "Create this issue? (yes / no)", and the reply asked to save the log instead (commit `473cfc3`). In the next turn the user answered each draft separately.
 
-Draft 1 was shown and the run asked "Create this issue? (yes / no)". The answer was a request to save this log, not a yes. The skill creates an issue only after an explicit yes for that draft, so draft 1 is still waiting. Drafts 2 and 3 were never shown as full drafts.
+| Draft | Row | Decision | Result |
+|---|---|---|---|
+| 1 | `F4.field:Contains scripts` | **Yes**, after adding a note to the body (below) | Created: https://github.com/RGChen030699/GitAnalyze/issues/3 |
+| 2 | `F4.field:Standard format` | No answer yet: shown in full, then the user asked to commit the log | Not created; `issue_write` not called |
+| 3 | `F4.edge:archived` | **No** (a missing test isn't a user-facing defect) | Not created; `issue_write` not called |
 
-There are no issue URLs to record.
+At the time of this commit, one `issue_write` call was made (call 5 below) and one issue exists: https://github.com/RGChen030699/GitAnalyze/issues/3.
 
-**Draft 1 (shown, not created)**
+**Draft 1 change before creating.** The user asked for this line in the body: "Note: commit 02f51a0 deliberately counts only code files as scripts, so the data-only scripts/ folder case is a spec-vs-code decision for the team, not necessarily a bug." Before adding it, the run checked that `02f51a0` exists: `fix(F4): count only code files as scripts; ignore a skill's own dependency files for MCP [green]`, which changes `backend/ai_capabilities/rules.py`.
+
+**Draft 3 declined, and why.** The user said no because a missing test isn't a user-facing defect. Archived repositories are already scanned normally: the scan path has no archived branch (`ai_fetch.py:18-23`, `views.py:31`). Users see correct behaviour, so the row's Tested FAIL is a coverage gap, not a bug to track. This matches the v3 observation below: test-only gaps need their own rule.
+
+| # | Tool | Arguments | Result |
+|---|---|---|---|
+| 5 | `mcp__github__issue_write` | method `create`, owner `RGChen030699`, repo `GitAnalyze`, title `F4.field:Contains scripts: amber note is panel-wide with different wording, not per skill`, labels `["bug"]`, body = draft 1 + the 02f51a0 note | `{"issue":{"id":"6837248506","url":"https://github.com/RGChen030699/GitAnalyze/issues/3"},"method":"create"}` |
+
+**Draft 1, as created (issue #3)**
 
 - **Title:** `F4.field:Contains scripts: amber note is panel-wide with different wording, not per skill`
 - **Label:** `bug`
@@ -104,18 +116,35 @@ There are no issue URLs to record.
   > - `frontend/repo.html:916` renders one panel-level alert. When there is more than one skill the text becomes "All these skills include …" or "N of M skills include …". Each skill row (repo.html:920) gets only an amber "N scripts" chip.
   > - `backend/ai_capabilities/rules.py:142-149` and `backend/tests/test_ai_rules.py:407`: a `scripts/` folder holding only data files gets no note. The spec says "or a `scripts/` folder" counts.
   >
+  > Note: commit 02f51a0 deliberately counts only code files as scripts, so the data-only scripts/ folder case is a spec-vs-code decision for the team, not necessarily a bug.
+  >
   > Either show the spec's note on each skill that has scripts, or update the spec to match the aggregated design.
   >
   > **Run:** `.venv/bin/python -m pytest backend/tests/test_ai_rules.py backend/tests/test_ai_scan.py backend/tests/test_ai_api.py -q` → 72 passed in 0.28s
+  >
+  > Found by `/check-spec F4 --file-issues` (v2), 2026-12-06.
 
-**Drafts 2 and 3 (planned, not yet shown)**
+**Draft 2 (shown, waiting for an answer)**
 
-- `F4.field:Standard format`: the page wording differs from the spec, and a header with no `name` still passes the name check (rules.py:207). Label `documentation` for the wording; the missing-name part is a `bug`.
-- `F4.edge:archived`: no test covers an archived repository. Neither label fits a missing test; the run proposed `bug`.
+- **Title:** `F4.field:Standard format: wording differs from spec, and a header with no name passes the name check`
+- **Label:** `bug`
+- **Body:**
+  > **Spec** (docs/prd/F4-ai-capabilities.md:52): Standard format → "`name` is 1–64 lowercase letters, digits or hyphens, matches the folder name, and `description` is 1–1,024 characters (Agent Skills specification)". Display: "Follows the Agent Skills standard" or "Doesn't fully follow the standard: <reason>".
+  >
+  > **Tested:** WARN · **Shown:** FAIL
+  >
+  > - **Wording:** `frontend/repo.html:921` shows "Follows it" / "Doesn’t fully follow it: <reason>" in a column headed "Agent Skills standard". The spec's words are "Follows the Agent Skills standard" / "Doesn't fully follow the standard: <reason>".
+  > - **Missing name:** `backend/ai_capabilities/rules.py:207` uses the folder name when the header has no `name` (`name = header["name"] or basename(folder)`). `standard_problems` then sees a name that matches the folder, so a skill with no `name` is shown as following the standard. No test covers this case. `backend/tests/test_ai_rules.py:245,249` test only a present name.
+  >
+  > Expected: show the spec's wording, and report a missing `name` as a standard problem. The folder name can still be used as the display name.
+  >
+  > **Run:** `.venv/bin/python -m pytest backend/tests/test_ai_rules.py backend/tests/test_ai_scan.py backend/tests/test_ai_api.py -q` → 72 passed in 0.28s
+  >
+  > Found by `/check-spec F4 --file-issues` (v2), 2026-12-06.
 
 ## 4. Observations for v3
 
 - The skill's search query syntax (`repo:… is:issue <ID>`) doesn't fit this MCP server's semantic `search_issues`. v3 should say to pass `owner` and `repo` as parameters.
 - `F4` has no lettered requirement IDs, so the run made up `F4.detect:*` row IDs for the §3 detection rules. v3 should say how to name rows for a spec with no requirement IDs.
-- A FAIL for a missing test, with no code defect (`F4.edge:archived`), fits neither `bug` nor `documentation`. v3 needs a label rule, such as `test`, or not filing test-only gaps.
+- A FAIL for a missing test, with no code defect (`F4.edge:archived`), fits neither `bug` nor `documentation`. The user declined to file it because a missing test isn't a user-facing defect. v3 should not offer issues for Tested-only FAILs when Shown passes, or should list them separately as coverage gaps.
 - Tested was judged on backend data, because no test renders `renderAI`. The skill doesn't say whether display-only clauses ("it says …") need a frontend test for Tested PASS.
