@@ -41,3 +41,42 @@ The run then stopped instead of retrying. It asked the user to allow `curl` to `
 ## Problems with v1
 
 1. **The skill doesn't say how to issue requests.** It gives a single `curl` template but no rule like "one request per Bash call, with literal URLs". So the run built a compound script (variables, `mktemp`, a shell function, loops, `jq` post-processing) that the permission check couldn't approve, and 0 requests were sent. Note that the single plain `curl` that followed was denied too. Fixing the request style alone may not be enough: the skill should also name the permission it needs (for example `Bash(curl -s:*)`) so it can be allowed before the run.
+
+## Run 1: blocked the same way
+
+Second `/check-api` v1 run, same day (session started 2026-12-07 03:34 UTC, i.e. 22:34 EST on 12-06), default base URL, after the log above was committed in `c950eac`.
+
+| Step | Command | Outcome |
+|---|---|---|
+| Read params, F1 wording, status values, routes | `cat`/`grep` as in run 0 | OK |
+| Attempt 1 | `D=$(mktemp -d); echo "$D"; curl -s -o "$D/1.json" -w '%{http_code} %{content_type} %{time_total}\n' "http://127.0.0.1:8000/api/rankings"; echo "exit=$?"` | Denied |
+| Attempt 2 | `curl -s -o …/scratchpad/1.json -w '%{http_code} %{content_type} %{time_total}\n' "http://127.0.0.1:8000/api/rankings"` | Denied |
+
+0 requests sent again. This time the skill's first request was already a short command (one `mktemp` and one `curl`), and the bare `curl` that followed was the simplest possible form. Both were refused, so the shape of the command was not the problem.
+
+## Root cause: `Bash(curl:*)` is in the project deny list
+
+`.claude/settings.json` has had `"Bash(curl:*)"` (and `"Bash(wget:*)"`) under `permissions.deny` since commit `64cd297` ("chore: Claude Code permissions allowlist + subagents", 2026-11-22). In Claude Code, **deny rules win over every allow rule**, wherever the allow comes from. So:
+
+- `allowed-tools: Bash(curl -s:*)` in the skill's frontmatter cannot open it.
+- Adding `Bash(curl -s:*)` to `.claude/settings.local.json`, as run 0 suggested, would not have opened it either. That suggestion was wrong.
+- A user "allow" at a prompt never happens, because a denied call is refused without a prompt.
+
+**Evidence that a rule refused these, not a person.** Time from the tool call to the "has been denied" result, read from the session transcripts:
+
+| Run | Attempt | Call → denial |
+|---|---|---|
+| 0 | compound script | 26 ms |
+| 0 | single `curl` | 13 ms |
+| 1 | `mktemp` + `curl` | 13 ms |
+| 1 | single `curl` | 12 ms |
+
+No prompt was shown in either run; no human answers in 12–26 ms.
+
+**The deny rule stays.** It was added on purpose: it stops Claude from sending data anywhere with `curl` or `wget`. `/check-api` v2 is written to work with it: the user runs a fixed, read-only probe script with `!`, and Claude only judges the pasted output. See `.claude/skills/check-api/CHANGELOG.md`.
+
+### Correction to "Problems with v1"
+
+Problem 1 above is still a real weakness (v1 gives no rule for how to send requests), but it is **not** why run 0 was blocked. The real cause, for both runs:
+
+2. **v1 depends on a tool the project denies.** `allowed-tools: Bash(curl -s:*)` and "GET only, with `curl -s`" assume Claude may run `curl`. The project's `.claude/settings.json` denies `Bash(curl:*)`, and deny beats allow, so no version of v1 can send a request in this repo. Evidence: four denials in 12–26 ms across two runs (table above); `.claude/settings.json` line 40.
