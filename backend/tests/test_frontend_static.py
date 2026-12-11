@@ -150,3 +150,11 @@ def test_every_page_links_a_favicon_that_exists(page: str) -> None:
 
     assert match, f'{page} has no <link rel="icon">'
     assert (FRONTEND / match.group(1)).is_file()
+
+
+def test_F7_skills_rules_filter_sits_next_to_has_ai() -> None:
+    text = (FRONTEND / "index.html").read_text()
+
+    assert 'id="fSkills"' in text and ">Skills/Rules</label>" in text
+    assert text.index('id="fAi"') < text.index('id="fSkills"') < text.index('id="fArch"')
+    assert "state.skillsOnly || r.skills" in text

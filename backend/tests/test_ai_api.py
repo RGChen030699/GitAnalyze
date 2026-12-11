@@ -143,6 +143,22 @@ def test_F4_rankings_rows_carry_the_ai_flag(client: Client) -> None:
     ]
 
 
+@pytest.mark.django_db
+def test_F4_rankings_rows_say_whether_a_repo_is_made_for_skills(client: Client) -> None:
+    skill = {**PANEL, "skills": [{"path": "humanizer/SKILL.md"}]}
+    make_repo("a/skills", stargazers_count=300, ai=skill, ai_fetched_at=NOW)
+    make_repo("b/framework", stargazers_count=200, description="The web framework", ai=skill)
+    make_repo("c/unscanned", stargazers_count=100)
+
+    rows = client.get("/api/rankings").json()["results"]
+
+    assert [(r["full_name"], r["skills"]) for r in rows] == [
+        ("a/skills", True),
+        ("b/framework", False),
+        ("c/unscanned", None),
+    ]
+
+
 @responses.activate
 @pytest.mark.django_db
 def test_F4_refresh_ai_scans_ranked_repositories_not_scanned_for_7_days() -> None:
