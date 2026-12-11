@@ -50,7 +50,7 @@
     return {
       id: r.full_name.toLowerCase(), full: r.full_name, owner: r.owner, name: r.name,
       desc: r.description || '', lang: r.language, stars: r.stars, status: r.status,
-      ai: r.ai, pushed: daysAgo(r.pushed_at, now), contributors: r.contributors, ownerType: r.owner_type,
+      ai: r.ai, skills: r.skills, pushed: daysAgo(r.pushed_at, now), contributors: r.contributors, ownerType: r.owner_type,
       gain7: r.stars_gained_7d, gain30: r.stars_gained_30d, gainYear: r.stars_gained_year,
       weeks: r.weeks_12, forks: r.forks, openIssues: r.open_issues, spike: r.spike, trending: r.trending,
       source: r.source, fetchedAt: r.fetched_at,
