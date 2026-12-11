@@ -265,7 +265,9 @@ class GitHubClient:
             )
         del self._quotas[resource]
         if wait > 0:
-            self._sleep(wait + 1)  # one extra second covers clock skew
+            seconds = wait + 1  # one extra second covers clock skew
+            logger.warning("Waiting %.0f s for the GitHub %s quota to reset", seconds, resource)
+            self._sleep(seconds)
 
     def _reset_time(self, response: requests.Response) -> int | None:
         retry_after = _int_header(response, "retry-after")
