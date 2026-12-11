@@ -13,6 +13,7 @@ from django.utils import timezone
 from github_client import GitHubClient, GitHubError
 
 from repositories.ai_fetch import DAILY_JOB_TTL, refresh_ai
+from repositories.db import ensure_usable_connection
 from repositories.models import Repository
 
 
@@ -26,6 +27,7 @@ class Command(BaseCommand):
         repositories = Repository.objects.filter(stale, ranked_at__isnull=False)
         scanned = failures = 0
         for repo in repositories.order_by("ai_fetched_at", "id"):
+            ensure_usable_connection()
             try:
                 refresh_ai(client, repo, now)
             except GitHubError as error:

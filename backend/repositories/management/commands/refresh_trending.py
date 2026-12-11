@@ -21,6 +21,7 @@ from github_client.trending import (
     fetch_trending,
 )
 
+from repositories.db import ensure_usable_connection
 from repositories.ingest import refresh_details, upsert_repository
 from repositories.models import Repository
 from repositories.trending import apply_ranks, rank_key
@@ -65,6 +66,7 @@ class Command(BaseCommand):
         ids: dict[str, int] = {}
         refreshed = failures = 0
         for name in names:
+            ensure_usable_connection()
             repo, fetched, failed = self._ensure(client, name, now)
             if repo is not None:
                 ids[name.lower()] = repo.id

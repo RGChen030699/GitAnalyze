@@ -12,6 +12,7 @@ from django.db import IntegrityError
 from django.utils import timezone
 from github_client import GitHubClient, GitHubError, search_repositories
 
+from repositories.db import ensure_usable_connection
 from repositories.ingest import refresh_details, upsert_repository
 from repositories.services import OVERALL_QUERY, build_watch_list, language_query
 
@@ -92,6 +93,7 @@ class Command(BaseCommand):
 
         saved = failures = 0
         for item in watch_list:
+            ensure_usable_connection()
             was_saved, failed = self._refresh_one(client, item, origins[item["id"]], now)
             saved += was_saved
             failures += failed
