@@ -13,7 +13,7 @@ from django.utils import timezone
 from github_client import GitHubClient, GitHubError
 
 from repositories.ai_fetch import DAILY_JOB_TTL, refresh_ai
-from repositories.db import ensure_usable_connection
+from repositories.db import sleep_then_reconnect
 from repositories.models import Repository
 
 
@@ -21,13 +21,12 @@ class Command(BaseCommand):
     help = "Scan ranked repositories not scanned in the last 7 days for AI capabilities."
 
     def handle(self, *args: Any, **options: Any) -> None:
-        client = GitHubClient(clock=timezone.now)
+        client = GitHubClient(clock=timezone.now, sleep=sleep_then_reconnect)
         now = timezone.now()
         stale = Q(ai_fetched_at__isnull=True) | Q(ai_fetched_at__lte=now - DAILY_JOB_TTL)
         repositories = Repository.objects.filter(stale, ranked_at__isnull=False)
         scanned = failures = 0
         for repo in repositories.order_by("ai_fetched_at", "id"):
-            ensure_usable_connection()
             try:
                 refresh_ai(client, repo, now)
             except GitHubError as error:

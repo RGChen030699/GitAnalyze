@@ -21,7 +21,7 @@ from github_client.trending import (
     fetch_trending,
 )
 
-from repositories.db import ensure_usable_connection
+from repositories.db import sleep_then_reconnect
 from repositories.ingest import refresh_details, upsert_repository
 from repositories.models import Repository
 from repositories.trending import apply_ranks, rank_key
@@ -59,14 +59,13 @@ class Command(BaseCommand):
     help = "Add GitHub Trending repositories to the watch list and store their ranks."
 
     def handle(self, *args: Any, **options: Any) -> None:
-        client = GitHubClient(clock=timezone.now)
+        client = GitHubClient(clock=timezone.now, sleep=sleep_then_reconnect)
         now = timezone.now()
         feeds = self._read_feeds(tuple(settings.RANKINGS_LANGUAGES))
         names = _unique_names(feeds)
         ids: dict[str, int] = {}
         refreshed = failures = 0
         for name in names:
-            ensure_usable_connection()
             repo, fetched, failed = self._ensure(client, name, now)
             if repo is not None:
                 ids[name.lower()] = repo.id
