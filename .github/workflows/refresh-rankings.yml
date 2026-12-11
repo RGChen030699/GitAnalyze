@@ -25,7 +25,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A full run can wait for a quota reset (F0 C3); F0 §3.4 budgets about 1.2 hours.
+    timeout-minutes: 90
     steps:
       - name: Skip a backup check if today's refresh already succeeded
         id: check
