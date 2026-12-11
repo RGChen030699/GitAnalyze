@@ -11,6 +11,7 @@ import responses
 from django.core.management import call_command
 from github_client.client import API_BASE_URL
 from github_client.trending import FEED_BASE_URL
+from repositories.db import sleep_then_reconnect
 from repositories.models import Repository
 
 from tests.test_refresh_rankings import load, mock_details
@@ -245,21 +246,17 @@ def test_G4_stored_weekly_ranks_move_to_period_keys() -> None:
     assert with_period_keys(None) is None
 
 
-@responses.activate
 @pytest.mark.django_db
-def test_F0_job_checks_the_database_connection_before_each_repository(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    checks: list[None] = []
-    monkeypatch.setattr(
-        "repositories.management.commands.refresh_trending.ensure_usable_connection",
-        lambda: checks.append(None),
-        raising=False,
-    )
-    make_repo("a/one", ranked_at=NOW - timedelta(hours=19))
-    make_repo("b/two", ranked_at=NOW - timedelta(hours=19))
-    mock_feeds(weekly=["a/one", "b/two"])
+def test_F0_job_reconnects_after_the_client_sleeps(monkeypatch: pytest.MonkeyPatch) -> None:
+    built: list[dict[str, Any]] = []
 
-    run()
+    def spy(**kwargs: Any) -> Any:
+        built.append(kwargs)
+        raise SystemExit  # stop the command once the client is built
 
-    assert len(checks) == 2
+    monkeypatch.setattr("repositories.management.commands.refresh_trending.GitHubClient", spy)
+
+    with pytest.raises(SystemExit):
+        call_command("refresh_trending", stdout=StringIO(), stderr=StringIO())
+
+    assert built[0].get("sleep") is sleep_then_reconnect

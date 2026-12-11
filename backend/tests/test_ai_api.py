@@ -9,6 +9,7 @@ import responses
 from django.core.management import call_command
 from django.test import Client
 from github_client.client import API_BASE_URL, RAW_BASE_URL
+from repositories.db import sleep_then_reconnect
 from repositories.models import Repository
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -176,22 +177,17 @@ def test_F4_refresh_ai_reports_a_failure_and_carries_on() -> None:
     assert "1 failures" in out.getvalue()
 
 
-@responses.activate
 @pytest.mark.django_db
-def test_F0_job_checks_the_database_connection_before_each_repository(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    checks: list[None] = []
-    monkeypatch.setattr(
-        "repositories.management.commands.refresh_ai.ensure_usable_connection",
-        lambda: checks.append(None),
-        raising=False,
-    )
-    make_repo("octo/kit")
-    make_repo("octo/other", raw={"default_branch": "main"})
-    mock_scan()
-    responses.get(f"{API_BASE_URL}/repos/octo/other/git/trees/main", status=404)
+def test_F0_job_reconnects_after_the_client_sleeps(monkeypatch: pytest.MonkeyPatch) -> None:
+    built: list[dict[str, Any]] = []
 
-    call_command("refresh_ai", stdout=StringIO(), stderr=StringIO())
+    def spy(**kwargs: Any) -> Any:
+        built.append(kwargs)
+        raise SystemExit  # stop the command once the client is built
 
-    assert len(checks) == 2
+    monkeypatch.setattr("repositories.management.commands.refresh_ai.GitHubClient", spy)
+
+    with pytest.raises(SystemExit):
+        call_command("refresh_ai", stdout=StringIO(), stderr=StringIO())
+
+    assert built[0].get("sleep") is sleep_then_reconnect

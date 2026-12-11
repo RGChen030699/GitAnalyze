@@ -33,3 +33,13 @@ def test_F0_job_closes_only_a_dead_connection(
     db.ensure_usable_connection()
 
     assert fake.closed is closed
+
+
+def test_F0_job_checks_the_connection_after_sleeping(monkeypatch: pytest.MonkeyPatch) -> None:
+    events: list[str] = []
+    monkeypatch.setattr(db.time, "sleep", lambda seconds: events.append(f"sleep {seconds}"))
+    monkeypatch.setattr(db, "ensure_usable_connection", lambda: events.append("check"))
+
+    db.sleep_then_reconnect(61)
+
+    assert events == ["sleep 61", "check"]
