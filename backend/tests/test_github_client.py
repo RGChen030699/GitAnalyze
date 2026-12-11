@@ -1,3 +1,4 @@
+import logging
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -450,3 +451,19 @@ def test_F2_last_page_is_read_from_link_header(client: GitHubClient) -> None:
 def test_F2_last_page_is_none_without_link_header(client: GitHubClient) -> None:
     responses.get(REPO_URL, json={"full_name": "octo/widget"})
     assert client.get(REPO_PATH).last_page is None
+
+
+@responses.activate
+def test_C3_logs_the_wait_before_sleeping_for_a_reset(
+    timed_client: GitHubClient, sleeps: list[float], caplog: pytest.LogCaptureFixture
+) -> None:
+    reset_at = int(FIXED_NOW.timestamp()) + 100
+    quota = {"x-ratelimit-remaining": "150", "x-ratelimit-reset": str(reset_at)}
+    responses.get(REPO_URL, json={}, headers=quota)
+    responses.get(REPO_URL, json={})
+    timed_client.get(REPO_PATH)
+
+    with caplog.at_level(logging.WARNING, logger="github_client.client"):
+        timed_client.get(REPO_PATH)
+
+    assert "Waiting 101 s for the GitHub core quota to reset" in caplog.text

@@ -10,6 +10,7 @@ import pytest
 import responses
 from django.core.management import CommandError, call_command
 from github_client.client import API_BASE_URL
+from repositories.db import sleep_then_reconnect
 from repositories.models import Repository, StarWeek
 from responses import matchers
 
@@ -588,3 +589,19 @@ def test_F8_kept_gains_never_exceed_lower_total_after_history_failure() -> None:
     assert repository.stars_gained_7d == 10
     assert repository.stars_gained_30d == 10
     assert repository.stars_gained_year == 10
+
+
+@pytest.mark.django_db
+def test_F0_job_reconnects_after_the_client_sleeps(monkeypatch: pytest.MonkeyPatch) -> None:
+    built: list[dict[str, Any]] = []
+
+    def spy(**kwargs: Any) -> Any:
+        built.append(kwargs)
+        raise SystemExit  # stop the command once the client is built
+
+    monkeypatch.setattr("repositories.management.commands.refresh_rankings.GitHubClient", spy)
+
+    with pytest.raises(SystemExit):
+        call_command("refresh_rankings", stdout=StringIO(), stderr=StringIO())
+
+    assert built[0].get("sleep") is sleep_then_reconnect

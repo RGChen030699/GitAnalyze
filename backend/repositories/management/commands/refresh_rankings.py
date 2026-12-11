@@ -12,6 +12,7 @@ from django.db import IntegrityError
 from django.utils import timezone
 from github_client import GitHubClient, GitHubError, search_repositories
 
+from repositories.db import sleep_then_reconnect
 from repositories.ingest import refresh_details, upsert_repository
 from repositories.services import OVERALL_QUERY, build_watch_list, language_query
 
@@ -84,7 +85,7 @@ class Command(BaseCommand):
     def handle(self, *args: Any, **options: Any) -> None:
         languages = _selected_languages(options["languages"])
         limit = _checked_limit(options["limit"])
-        client = GitHubClient(clock=timezone.now)
+        client = GitHubClient(clock=timezone.now, sleep=sleep_then_reconnect)
         now = timezone.now()
         overall, by_language = _search_all(client, languages)
         origins = _first_page_by_id([overall, *by_language])

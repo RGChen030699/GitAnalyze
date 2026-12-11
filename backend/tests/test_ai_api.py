@@ -9,6 +9,7 @@ import responses
 from django.core.management import call_command
 from django.test import Client
 from github_client.client import API_BASE_URL, RAW_BASE_URL
+from repositories.db import sleep_then_reconnect
 from repositories.models import Repository
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -174,3 +175,19 @@ def test_F4_refresh_ai_reports_a_failure_and_carries_on() -> None:
     assert Repository.objects.get(full_name="octo/kit").ai is not None
     assert "octo/other" in err.getvalue()
     assert "1 failures" in out.getvalue()
+
+
+@pytest.mark.django_db
+def test_F0_job_reconnects_after_the_client_sleeps(monkeypatch: pytest.MonkeyPatch) -> None:
+    built: list[dict[str, Any]] = []
+
+    def spy(**kwargs: Any) -> Any:
+        built.append(kwargs)
+        raise SystemExit  # stop the command once the client is built
+
+    monkeypatch.setattr("repositories.management.commands.refresh_ai.GitHubClient", spy)
+
+    with pytest.raises(SystemExit):
+        call_command("refresh_ai", stdout=StringIO(), stderr=StringIO())
+
+    assert built[0].get("sleep") is sleep_then_reconnect
