@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from ai_capabilities.purpose import made_for_skills
 from repositories.models import Repository
 from repositories.trending import WEEKLY_ALL
 
@@ -33,6 +34,7 @@ def serialize_row(repo: Repository, trending_key: str | None = None) -> dict[str
         "weeks_12": repo.weeks_12,
         "contributors": None,
         "ai": repo.ai["has_ai"] if repo.ai else None,  # F4: null until scanned
+        "skills": made_for_skills(repo.full_name, repo.description, repo.ai),
         "spike": None,
         "trending": trending_rank(repo, trending_key),
         "source": repo.source,
