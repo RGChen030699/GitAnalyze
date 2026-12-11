@@ -30,8 +30,12 @@ hours after the 9:00 UTC cron, so the main run and its backups queue back to bac
 1. `repositories/db.py`: `ensure_usable_connection()` closes the database connection when it is
    no longer usable, so the next query opens a new one. Tests: a dead connection is closed; a
    live one, or no connection, is left alone.
-2. Call it before each repository in `refresh_rankings`, `refresh_trending` and `refresh_ai`.
-   Test: `refresh_rankings` calls it once per repository.
+2. `sleep_then_reconnect(seconds)` sleeps, then calls it. `refresh_rankings`, `refresh_trending`
+   and `refresh_ai` pass it to `GitHubClient` as `sleep`. Tests: it checks the connection after
+   sleeping; each command builds its client with it.
+   - First version: a check before each repository. Dropped, because the quota sleep happens
+     in the middle of a repository, between fetching and writing, so that check came too late.
+     No GitHub call runs inside `transaction.atomic`, so closing after a sleep is safe.
 3. `GitHubClient` logs a warning before it sleeps for a quota reset, with the resource and the
    number of seconds, so the Actions log shows the wait (C3).
 4. `refresh-rankings.yml`: `timeout-minutes` 30 → 90. Config only, no test.
