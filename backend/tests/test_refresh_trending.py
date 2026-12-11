@@ -243,3 +243,23 @@ def test_G4_stored_weekly_ranks_move_to_period_keys() -> None:
     assert with_period_keys({"all": 1, "Python": 2}) == {"weekly:all": 1, "weekly:Python": 2}
     assert with_period_keys({"weekly:all": 1, "daily:all": 3}) == {"weekly:all": 1, "daily:all": 3}
     assert with_period_keys(None) is None
+
+
+@responses.activate
+@pytest.mark.django_db
+def test_F0_job_checks_the_database_connection_before_each_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks: list[None] = []
+    monkeypatch.setattr(
+        "repositories.management.commands.refresh_trending.ensure_usable_connection",
+        lambda: checks.append(None),
+        raising=False,
+    )
+    make_repo("a/one", ranked_at=NOW - timedelta(hours=19))
+    make_repo("b/two", ranked_at=NOW - timedelta(hours=19))
+    mock_feeds(weekly=["a/one", "b/two"])
+
+    run()
+
+    assert len(checks) == 2

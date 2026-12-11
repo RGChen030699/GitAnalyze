@@ -588,3 +588,21 @@ def test_F8_kept_gains_never_exceed_lower_total_after_history_failure() -> None:
     assert repository.stars_gained_7d == 10
     assert repository.stars_gained_30d == 10
     assert repository.stars_gained_year == 10
+
+
+@responses.activate
+@pytest.mark.django_db
+def test_F0_job_checks_the_database_connection_before_each_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks: list[None] = []
+    monkeypatch.setattr(
+        "repositories.management.commands.refresh_rankings.ensure_usable_connection",
+        lambda: checks.append(None),
+        raising=False,
+    )
+    mock_all()
+
+    run()
+
+    assert len(checks) == Repository.objects.count() == len(REPO_NAMES)

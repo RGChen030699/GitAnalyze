@@ -174,3 +174,24 @@ def test_F4_refresh_ai_reports_a_failure_and_carries_on() -> None:
     assert Repository.objects.get(full_name="octo/kit").ai is not None
     assert "octo/other" in err.getvalue()
     assert "1 failures" in out.getvalue()
+
+
+@responses.activate
+@pytest.mark.django_db
+def test_F0_job_checks_the_database_connection_before_each_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks: list[None] = []
+    monkeypatch.setattr(
+        "repositories.management.commands.refresh_ai.ensure_usable_connection",
+        lambda: checks.append(None),
+        raising=False,
+    )
+    make_repo("octo/kit")
+    make_repo("octo/other", raw={"default_branch": "main"})
+    mock_scan()
+    responses.get(f"{API_BASE_URL}/repos/octo/other/git/trees/main", status=404)
+
+    call_command("refresh_ai", stdout=StringIO(), stderr=StringIO())
+
+    assert len(checks) == 2
