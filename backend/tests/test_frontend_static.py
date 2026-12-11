@@ -158,3 +158,18 @@ def test_F7_skills_rules_filter_sits_next_to_has_ai() -> None:
     assert 'id="fSkills"' in text and ">Skills/Rules</label>" in text
     assert text.index('id="fAi"') < text.index('id="fSkills"') < text.index('id="fArch"')
     assert "state.skillsOnly || r.skills" in text
+
+
+def test_F7_ai_filter_is_labelled_ai_capabilities() -> None:
+    text = (FRONTEND / "index.html").read_text()
+
+    assert 'id="fAi">AI capabilities</label>' in text
+    assert "Has AI capabilities" not in text
+
+
+def test_F7_archived_is_a_hide_or_show_switch_defaulting_to_hide() -> None:
+    text = (FRONTEND / "index.html").read_text()
+
+    assert 'class="seg" role="group" aria-label="Archived repositories" id="fArch"' in text
+    assert "['hide', 'Hide archived'], ['show', 'Show archived']" in text
+    assert 'id="fArch" checked' not in text
