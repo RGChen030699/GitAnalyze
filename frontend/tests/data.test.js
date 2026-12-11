@@ -357,6 +357,12 @@ test('F4 rankings rows keep the ai flag, null when not scanned', () => {
   assert.equal(D.toRow({ ...apiRow, ai: null }, NOW).ai, null);
 });
 
+test('F7 rankings rows keep the skills/rules flag the Skills/Rules filter reads', () => {
+  assert.equal(D.toRow({ ...apiRow, skills: true }, NOW).skills, true);
+  assert.equal(D.toRow({ ...apiRow, skills: false }, NOW).skills, false);
+  assert.equal(D.toRow({ ...apiRow, skills: null }, NOW).skills, null);
+});
+
 /* README Load more / Show less move by exactly one step of pixels, between the first screen and the whole README. */
 test('README readmeStep adds or removes exactly one step, clamped to the first screen and the end', () => {
   assert.equal(D.readmeStep(560, 1, 560, 560, 3000), 1120);
