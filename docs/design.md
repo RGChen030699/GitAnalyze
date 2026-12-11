@@ -494,7 +494,7 @@ Rankings updated today at 04:10 UTC… What we track
 
 All repositories | AI tools & skills | Gaining stars
 ┌ Language [Any ▾]  Sort by [Most stars ▾]  Time range (week|month|year)
-│ Show (10|25|50|100)   ☐ Has AI capabilities   ☑ Hide archived
+│ Show (10|25|50|100)   ☐ AI capabilities   ☐ Skills/Rules   [Hide archived | Show archived]
 └──────────────────────────────────────────────────────────────────────
 [ On GitHub Trending this week — only on Gaining stars tab ]
 ┌ Showing 25 of 30                         Stars gained: last 7 days ┐
