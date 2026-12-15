@@ -69,3 +69,11 @@ test('the dashboard reads a mode sent back from the admin', () => {
   assert.equal(A.themeFromHash('#readme'), null);
   assert.equal(A.themeFromHash(''), null);
 });
+
+// The Admin button uses the accent fill, like Check and the logo, so it stands out.
+test('the Admin button uses the same accent fill as the Check button', () => {
+  assert.match(A.STYLE, /#adminLink\{[^}]*background:var\(--accent\)/);
+  assert.match(A.STYLE, /#adminLink\{[^}]*color:var\(--accent-ink\)/);
+  assert.match(A.STYLE, /#adminLink\{[^}]*font-weight:600/);
+  assert.match(A.STYLE, /#adminLink:hover\{[^}]*filter:brightness\(1\.08\)/);
+});
