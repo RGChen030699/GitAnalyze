@@ -98,3 +98,14 @@ def test_AUTH8_the_admin_says_repositories(client: Client) -> None:
 
     assert "Repositories" in html
     assert "Repositorys" not in html
+
+
+@pytest.mark.django_db
+def test_AUTH8_login_bar_ends_like_the_dashboards_theme_then_admin(client: Client) -> None:
+    html = client.get("/admin/login/").content.decode()
+
+    theme = html.index('id="themeBtn"')
+    admin_btn = html.index('id="adminLink"')
+    assert theme < admin_btn
+    assert 'aria-current="page"' in html[admin_btn - 200 : admin_btn + 200]
+    assert 'class="ga-tag"' not in html  # "Admin" shows once, on the button
