@@ -71,3 +71,13 @@ def test_AUTH8_view_site_goes_to_the_dashboard(client: Client) -> None:
     html = client.get("/admin/").content.decode()
 
     assert f'href="{settings.FRONTEND_ORIGIN}/"' in html
+
+
+@pytest.mark.django_db
+def test_AUTH8_the_admin_says_repositories(client: Client) -> None:
+    client.force_login(User.objects.create_superuser("yue", "y@example.com", "a-long-test-pass"))
+
+    html = client.get("/admin/repositories/repository/").content.decode()
+
+    assert "Repositories" in html
+    assert "Repositorys" not in html
