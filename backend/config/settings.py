@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "config.cors.FrontendCorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # admin CSS/JS (AUTH7)
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -119,6 +120,9 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+# AUTH7: Vercel's Python runtime doesn't serve static files; whitenoise serves the admin's
+# straight from the installed apps, so no collectstatic step is needed at build time.
+WHITENOISE_USE_FINDERS = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
@@ -130,5 +134,12 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:8080").rstrip("/")
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
+
+# AUTH6: the maintainer login runs over HTTPS only in production. Vercel ends TLS at its
+# proxy and says so in X-Forwarded-Proto; without this, Django sees http and CSRF fails.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+if ON_VERCEL:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 RANKINGS_LANGUAGES = parse_rankings_languages(os.environ.get("RANKINGS_LANGUAGES"))
