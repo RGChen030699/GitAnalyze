@@ -5,13 +5,17 @@ no token and doesn't count against the API budget. We never scrape github.com it
 """
 
 import re
-import xml.etree.ElementTree as ET
+
+# ET is used for types and its ParseError only; parsing goes through defusedxml.
+import xml.etree.ElementTree as ET  # nosec B405
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
 import requests
+from defusedxml import DefusedXmlException
+from defusedxml.ElementTree import fromstring as safe_fromstring
 
 FEED_BASE_URL = "https://mshibanami.github.io/GitHubTrendingRSS"
 PERIODS = ("daily", "weekly", "monthly")
@@ -58,8 +62,8 @@ def _published_at(channel: ET.Element) -> datetime | None:
 def parse_feed(text: str) -> tuple[list[str], datetime | None]:
     """Repository names in feed order, read from each item's GitHub link, and the publish time."""
     try:
-        root = ET.fromstring(text)
-    except ET.ParseError as error:
+        root = safe_fromstring(text)  # third-party XML: refuses entity expansion and DTD tricks
+    except (ET.ParseError, DefusedXmlException) as error:
         raise TrendingFeedError(f"Trending feed is not valid XML: {error}") from error
     channel = root.find("channel")
     if channel is None:

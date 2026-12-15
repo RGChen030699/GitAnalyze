@@ -81,6 +81,28 @@ def test_W3_parse_bad_xml_raises() -> None:
         parse_feed("<rss><channel>")
 
 
+BILLION_LAUGHS = """<?xml version="1.0"?>
+<!DOCTYPE rss [
+  <!ENTITY lol "lol">
+  <!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">
+  <!ENTITY lol3 "&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;">
+]>
+<rss><channel><title>&lol3;</title></channel></rss>"""
+
+EXTERNAL_ENTITY = """<?xml version="1.0"?>
+<!DOCTYPE rss [<!ENTITY secret SYSTEM "file:///etc/passwd">]>
+<rss><channel><title>&secret;</title></channel></rss>"""
+
+
+@pytest.mark.parametrize(
+    "payload", [BILLION_LAUGHS, EXTERNAL_ENTITY], ids=["expansion", "external"]
+)
+def test_SEC_parse_rejects_xml_entity_tricks(payload: str) -> None:
+    # Security gate (bandit B314): the feed is third-party XML, so entity declarations are refused.
+    with pytest.raises(TrendingFeedError):
+        parse_feed(payload)
+
+
 @responses.activate
 def test_W3_fetch_sends_no_github_token() -> None:
     responses.get(WEEKLY_ALL, body=FIXTURE.read_text())

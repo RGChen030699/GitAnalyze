@@ -1,3 +1,4 @@
+defusedxml>=0.7.1  # parses the third-party Trending RSS safely (no XML entity tricks; bandit B314)
 dj-database-url>=3.1,<4  # parses hosted Postgres connection URLs into Django settings
 django>=5.0,<6
 djangorestframework>=3.15
