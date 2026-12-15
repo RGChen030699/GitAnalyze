@@ -67,14 +67,14 @@ a:focus{text-decoration:none}
 #site-name a.ga-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-family:var(--display);font-weight:750;font-size:19px;letter-spacing:-.01em;text-decoration:none}
 #site-name a.ga-brand svg{flex:none}
 .ga-tag{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:0;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:2px 9px}
-#user-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
+#user-tools{margin:0;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
 #user-tools strong{color:var(--ink)}
 #user-tools a,#logout-form button{border-bottom:0;color:var(--ink-2);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;text-decoration:none}
 #user-tools a:hover,#logout-form button:hover{color:var(--ink);margin-bottom:0}
 #header a:focus,#header a:hover{text-decoration:none}
 
 /* Light/dark button, styled like the dashboard's theme button */
-.theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;margin:0;border:1px solid var(--line);border-radius:10px;background:transparent;vertical-align:middle;cursor:pointer}
+.theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;margin:0 0 0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;vertical-align:middle;cursor:pointer}
 .theme-toggle:hover{background:var(--surface-2)}
 .theme-toggle svg{width:20px;height:20px}
 
@@ -109,7 +109,9 @@ ul.messagelist li{border-radius:10px;color:var(--ink)}
 /* Login card */
 body.login{display:flex;align-items:flex-start;justify-content:center}
 body.login #container{width:min(26rem,calc(100% - 32px));min-width:0;height:auto;margin:12vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
-body.login #header{justify-content:space-between;padding:14px 20px}
+body.login #header{padding:14px 20px}
+body.login #branding{flex:1;justify-content:space-between}
+body.login .theme-toggle{margin:0}
 body.login #content{padding:20px 24px 24px}
 body.login .form-row{padding:0 0 14px;border:0}
 body.login .form-row label{display:block;padding:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)}

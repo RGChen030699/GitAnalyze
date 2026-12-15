@@ -42,6 +42,7 @@ class Repository(models.Model):
 
     class Meta:
         db_table = "repository"
+        verbose_name_plural = "repositories"
         constraints = [
             models.UniqueConstraint(Lower("full_name"), name="repository_full_name_ci_unique"),
         ]
