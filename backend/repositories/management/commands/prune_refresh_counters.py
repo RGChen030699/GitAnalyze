@@ -1,4 +1,4 @@
-"""Delete refresh-limit counters whose hourly window has ended (run daily by refresh-rankings.yml)."""
+"""Delete refresh-limit counters whose hourly window has ended (daily, refresh-rankings.yml)."""
 
 from typing import Any
 
