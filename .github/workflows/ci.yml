@@ -1,0 +1,112 @@
+name: CI
+
+# Runs on every pull request and on every push to main. Never calls the live GitHub API:
+# unit tests use recorded fixtures, and the end-to-end test runs against a seeded local database.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, types, migrations, tests + coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gitanalyze
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Format
+        run: ruff format --check .
+      - name: Types
+        run: mypy backend
+      - name: No missing migrations
+        run: python backend/manage.py makemigrations --check --dry-run
+      - name: Migrations apply on PostgreSQL 16
+        run: python backend/manage.py migrate --noinput
+        env:
+          POSTGRES_DB: gitanalyze
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST: localhost
+      - name: Tests with coverage gate (95%)
+        run: python -m pytest --cov --cov-report=term --cov-fail-under=95
+
+  frontend:
+    name: Frontend unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test frontend/tests/*.js
+
+  e2e:
+    name: End-to-end (Playwright, real pages + real API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gitanalyze
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_DB: gitanalyze
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-e2e.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Make a one-off maintainer password for this run
+        run: |
+          pw="$(openssl rand -hex 16)"
+          echo "::add-mask::$pw"
+          echo "E2E_ADMIN_PASSWORD=$pw" >> "$GITHUB_ENV"
+      - run: python backend/manage.py migrate --noinput
+      - run: python e2e/seed.py
+      - name: Start the API and the frontend
+        run: |
+          python backend/manage.py runserver 8000 --noreload > /tmp/django.log 2>&1 &
+          python e2e/serve.py 8766 http://127.0.0.1:8000 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/api/rankings > /dev/null \
+              && curl -sf http://127.0.0.1:8766/ > /dev/null && exit 0
+            sleep 1
+          done
+          echo "Servers did not start"; cat /tmp/django.log /tmp/serve.log; exit 1
+      - name: Browser tests
+        run: python -m pytest -c e2e/pytest.ini -p no:django e2e -v
+      - name: Server logs
+        if: failure()
+        run: cat /tmp/django.log /tmp/serve.log
