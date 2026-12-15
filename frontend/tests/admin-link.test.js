@@ -55,3 +55,17 @@ for (const page of ['index', 'repo', 'compare', 'about']) {
     assert.ok(admin > theme && theme > -1, 'admin-link.js must load after theme.js');
   });
 }
+
+// Theme sync (AUTH9): the two sites can't share storage, so the mode travels in the link's #theme=.
+test('the Admin link carries the current mode', () => {
+  assert.equal(A.adminHref('dark'), A.ADMIN_URL + '#theme=dark');
+  assert.equal(A.adminHref('light'), A.ADMIN_URL + '#theme=light');
+});
+
+test('the dashboard reads a mode sent back from the admin', () => {
+  assert.equal(A.themeFromHash('#theme=dark'), 'dark');
+  assert.equal(A.themeFromHash('#theme=light'), 'light');
+  assert.equal(A.themeFromHash('#theme=blue'), null);
+  assert.equal(A.themeFromHash('#readme'), null);
+  assert.equal(A.themeFromHash(''), null);
+});

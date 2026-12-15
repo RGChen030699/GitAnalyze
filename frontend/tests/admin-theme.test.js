@@ -20,3 +20,15 @@ test('the label names the mode a click switches to', () => {
   assert.equal(T.labelFor('dark', false), 'Light mode');
   assert.equal(T.labelFor('auto', true), 'Light mode');
 });
+
+// Theme sync (AUTH9): links back to the dashboard carry the admin's mode.
+test('a link back to the dashboard carries the current mode', () => {
+  assert.equal(T.withTheme('https://gitanalyze-eta.vercel.app/', 'dark'), 'https://gitanalyze-eta.vercel.app/#theme=dark');
+  assert.equal(T.withTheme('https://gitanalyze-eta.vercel.app/#theme=dark', 'light'), 'https://gitanalyze-eta.vercel.app/#theme=light');
+});
+
+test('the admin reads a mode sent from the dashboard', () => {
+  assert.equal(T.themeFromHash('#theme=dark'), 'dark');
+  assert.equal(T.themeFromHash('#theme=auto'), null);
+  assert.equal(T.themeFromHash(''), null);
+});
