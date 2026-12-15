@@ -10,7 +10,7 @@ EDITABLE_FIELDS: set[str] = set()  # AUTH5: everything here comes from GitHub
 
 
 @admin.register(Repository)
-class RepositoryAdmin(admin.ModelAdmin[Repository]):
+class RepositoryAdmin(admin.ModelAdmin):  # type: ignore[type-arg]  # generic only in stubs
     list_display = ("full_name", "status", "stargazers_count", "language", "archived", "fetched_at")
     list_filter = ("status", "archived", "language")
     search_fields = ("full_name", "description")
