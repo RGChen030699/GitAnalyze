@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from django.contrib.auth.models import User
 from django.test import Client
+from django.utils import timezone
 from repositories.models import Repository
 
 NOW = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
@@ -55,7 +56,10 @@ def test_AUTH1_admin_pages_send_visitors_to_the_login(client: Client, path: str)
 
 @pytest.mark.django_db
 def test_AUTH2_the_public_api_never_asks_for_a_login(client: Client) -> None:
-    make_repo("pallets/flask")
+    # Fresh against the real clock: the view compares with timezone.now(), and a repo older than
+    # 24 hours would make it call GitHub (CI has no token).
+    fresh = timezone.now()
+    make_repo("pallets/flask", fetched_at=fresh, health_fetched_at=fresh, ai_fetched_at=fresh)
 
     assert client.get("/api/rankings").status_code == 200
     assert client.get("/api/repos/pallets/flask").status_code != 302
