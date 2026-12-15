@@ -1,0 +1,25 @@
+# Sprint 0: Foundation
+
+**Dates:** Sat Nov 22, 2026 · **Planned (PRD §5):** repo setup, CLAUDE.md, CI, empty app deployed, F0 client and schema · **Done when:** "a test calls a mocked GitHub response through the client and saves it"
+
+## Shipped
+
+- Repository, PRD and feature specs F0–F9 (`docs/prd/`), design doc, CLAUDE.md from `/init`.
+- **F0 GitHub client core** (`backend/github_client/`), test first: auth and headers with provenance on every response (C1, C8), rate limits, retries and 202 handling, ETag caching and raw-file reads.
+- **F1 parser, first cases:** `https://github.com/...` URLs, without a scheme, with `www.`, and with extra `/tree/...` paths.
+- Main page with sample data, before the API was wired.
+- HW4 deliverables.
+
+## Who
+
+27 commits: Richard 20, Yue 3, Claude-assisted 4. Four `[red]` commits, so TDD started here.
+
+## Against the plan
+
+Met: client, tests with mocked responses, CLAUDE.md. Deferred: the CI pipeline (it arrived in sprint 4, #8). The empty app's deploy wasn't recorded as its own commit.
+
+## Retro
+
+**From the history:** the client went in with retry, rate-limit and ETag handling before any feature used it, which later let every feature share one client (architecture decision 1).
+
+**For the team to answer:** how was work split between you this day? What would you set up differently on day one?

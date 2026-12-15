@@ -117,6 +117,7 @@ docs/prd/              PRD and feature specs F0–F9
 docs/design.md         design tokens, components and copy
 docs/claude/           CLAUDE.md modules (imported by CLAUDE.md)
 docs/security/         OWASP checklist and Definition of Done
+docs/sprints/          sprint summaries, plan vs actual
 .claude/               Claude Code agents, skills, hooks and settings
 .github/workflows/     CI, security gates and the daily rankings refresh
 ```
