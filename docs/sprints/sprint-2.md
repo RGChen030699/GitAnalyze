@@ -1,6 +1,16 @@
 # Sprint 2: Skills, MCP and the product README (HW5)
 
-**Dates:** Sat Dec 6 – Sun Dec 7, 2026 · **Planned (PRD §5):** F3 star history, F4 AI capabilities (both already shipped in sprint 1)
+**Dates:** Sun Dec 6 – Mon Dec 7, 2026 · **Planned (PRD §5):** F3 star history, F4 AI capabilities (both already shipped in sprint 1)
+
+## Standups
+
+*Async updates Yue posted in the team chat, written up here on Dec 15 from the commits, PRs, run logs and skill logs they refer to. Richard adds his own rows.*
+
+| Date | Who | Done since last update | Next | Blocked by |
+|---|---|---|---|---|
+| Sun Dec 6 (morning) | Yue | HW5 kickoff: picked my two skills, `/check-spec` and `/check-api` | Write `/check-spec` v1, connect the GitHub MCP, run it on F2 | — |
+| Sun Dec 6 (afternoon) | Yue | `/check-spec` v1 → v2 on F2. v1 said "30 PASS" but its table had 29, so v2 recounts from the rows and splits Tested from Shown. Ran v2 on F4 and filed #3 and #4 | `/check-api` v1 | `/check-api` v1 sent 0 requests: `Bash(curl:*)` is denied in `.claude/settings.json`. Kept the deny rule and redesigned the skill instead |
+| Sun Dec 6 (evening) | Yue | `/check-api` v2: I run `probe.sh`, Claude judges the output. Worked locally and on production. Opened and merged PR #5 (HW5) and PR #6 (product README) | Hand #3 and #4 to Richard; v3 ideas are in the CHANGELOGs | The probe prints only 400 bytes per body, so 10 rankings rows stayed UNVERIFIED |
 
 ## Shipped
 

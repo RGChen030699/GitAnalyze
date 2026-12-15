@@ -1,6 +1,6 @@
 # Sprint 1: Check one repository (and most of the product)
 
-**Dates:** Sun Nov 23 – Tue Nov 25, 2026 · **Planned (PRD §5):** F1, F2, F6 data fields · **Done when:** "paste a link → see a health summary with source and date on every number"
+**Dates:** Mon Nov 23 – Wed Nov 25, 2026 · **Planned (PRD §5):** F1, F2, F6 data fields · **Done when:** "paste a link → see a health summary with source and date on every number"
 
 ## Shipped
 

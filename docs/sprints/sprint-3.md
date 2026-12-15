@@ -1,6 +1,17 @@
 # Sprint 3: A reliable daily job and better browsing
 
-**Dates:** Thu Dec 11, 2026 · **Planned (PRD §5):** F5 compare and export, F7 top repositories, F0 daily job
+**Dates:** Fri Dec 11, 2026 · **Planned (PRD §5):** F5 compare and export, F7 top repositories, F0 daily job
+
+## Standups
+
+*Async updates Yue posted in the team chat, written up here on Dec 15 from the commits, PRs, run logs and skill logs they refer to. Richard adds his own rows.*
+
+| Date | Who | Done since last update | Next | Blocked by |
+|---|---|---|---|---|
+| Fri Dec 11 (morning) | Yue | Found no successful daily refresh for Dec 9 and Dec 10 | Read the `refresh-rankings.yml` run logs and write a plan | The 02:45 run died with `SSL connection has been closed unexpectedly` |
+| Fri Dec 11 (afternoon) | Yue | Plan in `docs/plans/f0-daily-job-reliability.md`: Neon closes the idle connection while the client sleeps for a quota reset, and a 30-minute timeout can't cover a reset wait | TDD the fix: `ensure_usable_connection`, reconnect after a sleep, log the wait | — |
+| Fri Dec 11 (evening) | Yue | Five `[red]` → `[green]` pairs, timeout 30 → 90 minutes, PR #7 merged | Watch the next scheduled runs | — |
+| Sat Dec 12 | Yue | First scheduled refreshes after #7 all succeeded (and every run through Dec 15) | Idea for later: alert when a refresh fails (now issue #19) | — |
 
 ## Shipped
 

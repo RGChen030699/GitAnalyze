@@ -1,6 +1,16 @@
 # Sprint 4: Production hardening (P3)
 
-**Dates:** Sun Dec 14 – Mon Dec 15, 2026 · **Planned (PRD §5):** F8 ranking and Trending, F6 glossary page, F9 trends (F8 and F6 already shipped; F9 moved to issue #20)
+**Dates:** Mon Dec 14 – Tue Dec 15, 2026 · **Planned (PRD §5):** F8 ranking and Trending, F6 glossary page, F9 trends (F8 and F6 already shipped; F9 moved to issue #20)
+
+## Standups
+
+*Async updates Yue posted in the team chat, written up here on Dec 15 from the commits, PRs, run logs and skill logs they refer to. Richard adds his own rows.*
+
+| Date | Who | Done since last update | Next | Blocked by |
+|---|---|---|---|---|
+| Tue Dec 15 (morning) | Yue | Checked the repo against the P3 rubric: missing an AI PR review stage, a test-running Stop hook, human PR reviews and standups | Build the two missing pieces in parallel | Local `main` was 69 commits behind; pulled first |
+| Tue Dec 15 (afternoon) | Yue | Two features in parallel, each in its own git worktree: #33 AI PR review workflow (`claude-code-action`, C.L.E.A.R. prompt) and #32 Stop hook that blocks finishing while pytest is red (`[red]` → `[green]`) | Review Richard's #8–#24 with C.L.E.A.R.; Richard reviews #32 and #33 | #33 needs a `CLAUDE_CODE_OAUTH_TOKEN` repo secret before the AI review can run |
+| Tue Dec 15 (evening) | Yue | C.L.E.A.R. reviews on Richard's PRs | Video script, blog post, reflection | — |
 
 ## Shipped
 
