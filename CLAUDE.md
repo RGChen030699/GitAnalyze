@@ -41,6 +41,7 @@ every session:
 @docs/claude/testing.md
 @docs/claude/git.md
 @docs/claude/rules.md
+@docs/claude/security.md
 
 ## Context management
 
