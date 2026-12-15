@@ -113,3 +113,12 @@ def test_AUTH8_login_bar_ends_like_the_dashboards_theme_then_admin(client: Clien
     assert theme < admin_btn
     assert 'aria-current="page"' in html[admin_btn - 200 : admin_btn + 200]
     assert 'class="ga-tag"' not in html  # "Admin" shows once, on the button
+
+
+def test_AUTH8_admin_button_on_the_login_page_uses_the_accent_fill() -> None:
+    css = ADMIN_CSS.read_text()
+    rule = re.search(r"#header a#adminLink\{([^}]*)\}", css)
+
+    assert rule is not None
+    assert "background:var(--accent)" in rule.group(1)
+    assert "color:var(--accent-ink)" in rule.group(1)
