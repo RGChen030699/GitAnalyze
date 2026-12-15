@@ -80,8 +80,9 @@ a:focus{text-decoration:none}
 #themeBtn svg{width:18px;height:18px;flex:none}
 @media (max-width:420px){#themeBtn .tl{display:none}#themeBtn{width:44px;padding:0;justify-content:center}}
 
-/* Admin button (login page): same spot and look as the dashboard's, marked as the current page */
-#header a#adminLink{box-sizing:border-box;display:inline-flex;align-items:center;height:44px;margin-left:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+/* Admin button (login page): same spot and look as the dashboard's, marked as the current page.
+   -6px: the branding row has a 12px gap; the dashboard's tools are 6px apart. */
+#header a#adminLink{box-sizing:border-box;display:inline-flex;align-items:center;height:44px;margin-left:-6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
 
 /* Back button (login page), top left */
 .ga-back{box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:10px;color:var(--ink-2);font-size:14px;font-weight:500;text-decoration:none}
