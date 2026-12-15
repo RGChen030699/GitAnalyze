@@ -1,0 +1,13 @@
+# Coverage for the CI gate: app code only, not the tests themselves or generated migrations.
+[run]
+source = backend
+omit =
+    backend/tests/*
+    */migrations/*
+    backend/manage.py
+    backend/config/asgi.py
+    backend/config/wsgi.py
+
+[report]
+show_missing = true
+skip_covered = true

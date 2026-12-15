@@ -1,0 +1,4 @@
+# End-to-end browser test only (CI job "e2e"); not needed for unit tests.
+-r requirements.txt
+pytest>=8
+playwright>=1.45  # drives a real Chromium against the running site
