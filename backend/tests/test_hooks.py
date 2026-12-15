@@ -2,6 +2,7 @@
 migrations; PostToolUse formats and lints edited Python files. Exit code 2 blocks or reports."""
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -74,3 +75,23 @@ def test_HOOK_formatter_ignores_files_that_are_not_python(tmp_path: Path) -> Non
 
     assert run_hook("format_python.py", "Write", str(note)).returncode == 0
     assert note.read_text() == "x  =  1\n"
+
+
+@pytest.mark.skipif(shutil.which("ruff") is None, reason="needs ruff on PATH")
+def test_HOOK_formatter_formats_an_edited_python_file(tmp_path: Path) -> None:
+    script = tmp_path / "messy.py"
+    script.write_text("x  =  1\n")
+    payload = {"tool_name": "Write", "tool_input": {"file_path": str(script)}}
+    ruff_dir = str(Path(shutil.which("ruff") or "").parent)
+
+    result = subprocess.run(
+        [sys.executable, str(HOOKS / "format_python.py")],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        env={"PATH": f"{ruff_dir}:/usr/bin:/bin"},
+        check=False,
+    )
+
+    assert result.returncode == 0
+    assert script.read_text() == "x = 1\n"

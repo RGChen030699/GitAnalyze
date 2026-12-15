@@ -32,7 +32,7 @@ maintainers' admin logins.
 
 - DEBUG defaults to off on Vercel, and the app refuses to start without `DJANGO_SECRET_KEY` when DEBUG is off (`config/settings.py`).
 - `ALLOWED_HOSTS` is explicit; DRF renders JSON only (no browsable API); responses carry `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`.
-- Settings come from environment variables; `.env` is git-ignored, and Claude is denied reading it (`.claude/settings.json`).
+- Settings come from environment variables; `.env` is git-ignored, Claude is denied reading it (`.claude/settings.json`), and a hook blocks any edit to it.
 
 ## A03 Software Supply Chain Failures
 
@@ -69,7 +69,7 @@ maintainers' admin logins.
 ## A08 Software or Data Integrity Failures
 
 - Every change to `main` goes through CI: lint, types, migrations on PostgreSQL 16, tests with a 95% coverage gate, and E2E (`.github/workflows/ci.yml`).
-- Committed migrations are never edited (CLAUDE.md).
+- Committed migrations are never edited (CLAUDE.md), and a Claude Code hook blocks the edit (`.claude/hooks/protect_files.py`).
 - Every number carries its source endpoint and fetch time (F0 C8 / F6), so stale or wrong data is visible.
 
 ## A09 Security Logging and Alerting Failures

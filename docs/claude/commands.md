@@ -43,6 +43,10 @@ pip install -r requirements-e2e.txt && python -m playwright install chromium
 python -m pytest -c e2e/pytest.ini -p no:django e2e
 ```
 
+Claude Code hooks (`.claude/settings.json`, scripts in `.claude/hooks/`): before an edit, block
+`.env` files and committed migrations; after a Python edit, run `ruff format` and `ruff check --fix`
+and report anything left.
+
 CI (`.github/workflows/ci.yml`) runs all of the above on every pull request; `security.yml` adds
 gitleaks, pip-audit and bandit. Run the checks locally before pushing.
 
