@@ -5,7 +5,9 @@ no token and doesn't count against the API budget. We never scrape github.com it
 """
 
 import re
-import xml.etree.ElementTree as ET  # nosec B405: types only; parsing goes through defusedxml
+
+# ET is used for types and its ParseError only; parsing goes through defusedxml.
+import xml.etree.ElementTree as ET  # nosec B405
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime

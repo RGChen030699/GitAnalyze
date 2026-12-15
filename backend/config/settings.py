@@ -16,7 +16,8 @@ ON_VERCEL = bool(os.environ.get("VERCEL"))
 TRUE_VALUES = {"1", "true", "yes", "on"}
 DEBUG = os.environ.get("DEBUG", "0" if ON_VERCEL else "1").strip().lower() in TRUE_VALUES
 
-DEV_SECRET_KEY = "dev-only-insecure-key-change-me"  # nosec B105: local DEBUG only; prod requires its own
+# Local DEBUG only; with DEBUG off (production) DJANGO_SECRET_KEY is required below.
+DEV_SECRET_KEY = "dev-only-insecure-key-change-me"  # nosec B105
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "" if not DEBUG else DEV_SECRET_KEY)
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DEBUG is off")
