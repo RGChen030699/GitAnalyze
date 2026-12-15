@@ -5,9 +5,9 @@ import re
 from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
-from django.conf import settings
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ADMIN_CSS = REPO_ROOT / "backend" / "static" / "gitanalyze" / "admin.css"
