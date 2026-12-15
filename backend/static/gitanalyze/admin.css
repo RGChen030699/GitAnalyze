@@ -1,0 +1,119 @@
+/* GitAnalyze look for the maintainer admin (admin-auth AUTH8).
+   The token values are copied from docs/design.md §3 (same as frontend/index.html); a test keeps them in step.
+   Selectors start with html:root so they beat Django's html[data-theme] rules, which load first. */
+html:root{
+  --bg:#F3F4F0; --surface:#FFFFFF; --surface-2:#ECEEE8; --line:#D8DBD2; --line-2:#E6E8E1;
+  --ink:#181C18; --ink-2:#454B44; --ink-3:#5E645C;
+  --accent:#3048D6; --accent-ink:#FFFFFF; --accent-soft:#E3E6FB; --accent-text:#2A38B0;
+  --good:#1D7550; --good-soft:#DCEFE4; --warn:#955200; --warn-soft:#FAEAD2; --bad:#AE3127; --bad-soft:#F8E0DC;
+  --shadow:0 1px 2px rgba(24,28,24,.06),0 8px 24px rgba(24,28,24,.06);
+  --display:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  html:root:not([data-theme="light"]){
+    --bg:#121512; --surface:#1A1E1A; --surface-2:#232823; --line:#343A33; --line-2:#2A2F2A;
+    --ink:#ECEEE9; --ink-2:#BCC2B9; --ink-3:#9DA49A;
+    --accent:#8A9BFE; --accent-ink:#0B1029; --accent-soft:#252B54; --accent-text:#B3BCFF;
+    --good:#62CB98; --good-soft:#173628; --warn:#F1AD52; --warn-soft:#3B2B13; --bad:#F2867B; --bad-soft:#3F1E1B;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+html:root[data-theme="dark"]{
+  --bg:#121512; --surface:#1A1E1A; --surface-2:#232823; --line:#343A33; --line-2:#2A2F2A;
+  --ink:#ECEEE9; --ink-2:#BCC2B9; --ink-3:#9DA49A;
+  --accent:#8A9BFE; --accent-ink:#0B1029; --accent-soft:#252B54; --accent-text:#B3BCFF;
+  --good:#62CB98; --good-soft:#173628; --warn:#F1AD52; --warn-soft:#3B2B13; --bad:#F2867B; --bad-soft:#3F1E1B;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
+/* Django admin variables, pointed at the GitAnalyze tokens. */
+:root:root{
+  --primary:var(--accent); --secondary:var(--accent); --primary-fg:var(--accent-ink);
+  --body-fg:var(--ink); --body-bg:var(--surface); --body-quiet-color:var(--ink-3);
+  --body-medium-color:var(--ink-2); --body-loud-color:var(--ink);
+  --header-color:var(--ink-2); --header-branding-color:var(--ink); --header-bg:var(--surface);
+  --header-link-color:var(--ink-2);
+  --breadcrumbs-fg:var(--ink-3); --breadcrumbs-link-fg:var(--accent-text); --breadcrumbs-bg:var(--bg);
+  --link-fg:var(--accent-text); --link-hover-color:var(--ink); --link-selected-fg:var(--accent-text);
+  --hairline-color:var(--line-2); --border-color:var(--line); --error-fg:var(--bad);
+  --message-success-bg:var(--good-soft); --message-warning-bg:var(--warn-soft); --message-error-bg:var(--bad-soft);
+  --darkened-bg:var(--surface-2); --selected-bg:var(--surface-2); --selected-row:var(--accent-soft);
+  --button-fg:var(--accent-ink); --button-bg:var(--accent); --button-hover-bg:var(--accent-text);
+  --default-button-bg:var(--accent); --default-button-hover-bg:var(--accent-text);
+  --close-button-bg:var(--ink-3); --close-button-hover-bg:var(--ink-2);
+  --delete-button-bg:var(--bad); --delete-button-hover-bg:var(--bad);
+  --object-tools-fg:var(--accent-ink); --object-tools-bg:var(--accent); --object-tools-hover-bg:var(--accent-text);
+  --font-family-primary:var(--sans); --font-family-monospace:var(--mono);
+}
+
+/* Base */
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+a:focus{text-decoration:none}
+#content{padding:24px}
+#content h1{font-family:var(--display);font-weight:650;font-size:26px;letter-spacing:-.01em;color:var(--ink);margin:0 0 20px}
+#content h2{font-family:var(--sans)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Header: same as the dashboard's top bar */
+#header{background:var(--surface);color:var(--ink-2);border-bottom:1px solid var(--line);min-height:56px;padding:6px 24px;gap:12px}
+#branding{align-items:center;gap:12px}
+#site-name{margin:0}
+#site-name a.ga-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-family:var(--display);font-weight:750;font-size:19px;letter-spacing:-.01em;text-decoration:none}
+#site-name a.ga-brand svg{flex:none}
+.ga-tag{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:0;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:2px 9px}
+#user-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
+#user-tools strong{color:var(--ink)}
+#user-tools a,#logout-form button{border-bottom:0;color:var(--ink-2);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;text-decoration:none}
+#user-tools a:hover,#logout-form button:hover{color:var(--ink);margin-bottom:0}
+#header a:focus,#header a:hover{text-decoration:none}
+
+/* Light/dark button, styled like the dashboard's theme button */
+.theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;margin:0;border:1px solid var(--line);border-radius:10px;background:transparent;vertical-align:middle;cursor:pointer}
+.theme-toggle:hover{background:var(--surface-2)}
+.theme-toggle svg{width:20px;height:20px}
+
+/* Breadcrumbs */
+div.breadcrumbs{background:var(--bg);color:var(--ink-3);border-bottom:1px solid var(--line-2);padding:12px 24px;font-size:14px}
+div.breadcrumbs a{color:var(--accent-text)}
+div.breadcrumbs a:hover{color:var(--ink)}
+
+/* Forms */
+input:not([type]),input[type=text],input[type=password],input[type=email],input[type=url],input[type=number],
+input[type=tel],input[type=search],textarea,select,.vTextField{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px}
+input:not([type]):focus,input[type=text]:focus,input[type=password]:focus,input[type=email]:focus,input[type=url]:focus,
+input[type=number]:focus,input[type=tel]:focus,input[type=search]:focus,textarea:focus,select:focus,.vTextField:focus{border-color:var(--accent)}
+select{height:auto}
+.button,input[type=submit],input[type=button],.submit-row input,a.button{min-height:44px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px}
+a.button{display:inline-flex;align-items:center}
+
+/* Boxes and tables */
+.module h2,.module caption,.inline-group h2{background:var(--surface-2);color:var(--ink);font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.02em;padding:10px 12px}
+.dashboard .module,#content-related .module{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+#content-related{background:transparent}
+.dashboard .module table{width:100%}
+thead th{color:var(--ink-3);font-weight:600;letter-spacing:.02em}
+td,th{border-bottom-color:var(--line-2)}
+#changelist-filter{border-radius:14px;border:1px solid var(--line);overflow:hidden}
+#changelist-filter h2{background:var(--surface-2);color:var(--ink)}
+#changelist #toolbar{background:transparent;border:0;padding:0 0 12px}
+#changelist .actions{background:var(--surface-2);border-radius:10px;border:0}
+ul.messagelist li{border-radius:10px;color:var(--ink)}
+.paginator a:link,.paginator a:visited{border-radius:6px}
+
+/* Login card */
+body.login{display:flex;align-items:flex-start;justify-content:center}
+body.login #container{width:min(26rem,calc(100% - 32px));min-width:0;height:auto;margin:12vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+body.login #header{justify-content:space-between;padding:14px 20px}
+body.login #content{padding:20px 24px 24px}
+body.login .form-row{padding:0 0 14px;border:0}
+body.login .form-row label{display:block;padding:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+body.login .form-row #id_username,body.login .form-row #id_password{width:100%;padding:8px 12px}
+body.login .submit-row{padding:6px 0 0;margin:0;background:none;border:0}
+body.login .submit-row input{width:100%}
+body.login .errornote{border-radius:10px}

@@ -1,5 +1,6 @@
 """Maintainer-only admin (docs/plans/admin-auth.md). Visitors never sign in; the team does."""
 
+from django.conf import settings
 from django.contrib import admin
 from django.db.models import QuerySet
 from django.http import HttpRequest
@@ -7,6 +8,11 @@ from django.http import HttpRequest
 from repositories.models import Repository
 
 EDITABLE_FIELDS: set[str] = set()  # AUTH5: everything here comes from GitHub
+
+admin.site.site_header = "GitAnalyze admin"
+admin.site.site_title = "GitAnalyze admin"
+admin.site.index_title = "Maintainer tools"
+admin.site.site_url = f"{settings.FRONTEND_ORIGIN}/"  # "View site" opens the dashboard
 
 
 @admin.register(Repository)
