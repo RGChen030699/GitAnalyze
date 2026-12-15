@@ -12,6 +12,7 @@ import pytest
 from django.test import Client
 from django.test.utils import override_settings
 from repositories import views
+from repositories.fetch import CACHE_TTL
 from repositories.health_fetch import HEALTH_VERSION, VERSION_KEY
 from repositories.models import RefreshAttempt, Repository
 from repositories.refresh_limit import REFRESH_LIMIT, take_refresh
@@ -46,8 +47,11 @@ def github(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     calls: list[str] = []
 
     def fake_fetch(client: Any, owner: str, name: str, now: datetime) -> Repository:
-        calls.append(f"{owner}/{name}")
+        # Like the real get_or_fetch: a repo fetched within 24 hours is served without GitHub.
         existing = Repository.objects.filter(full_name=f"{owner}/{name}").first()
+        if existing is not None and now - existing.fetched_at < CACHE_TTL:
+            return existing
+        calls.append(f"{owner}/{name}")
         return existing or make_repo(f"{owner}/{name}", age=timedelta(0))
 
     monkeypatch.setattr(views, "get_or_fetch", fake_fetch)
