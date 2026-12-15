@@ -1,5 +1,8 @@
 # GitAnalyze
 
+[![CI](https://github.com/RGChen030699/GitAnalyze/actions/workflows/ci.yml/badge.svg)](https://github.com/RGChen030699/GitAnalyze/actions/workflows/ci.yml)
+[![Security](https://github.com/RGChen030699/GitAnalyze/actions/workflows/security.yml/badge.svg)](https://github.com/RGChen030699/GitAnalyze/actions/workflows/security.yml)
+
 GitAnalyze shows real GitHub data about open-source repositories and AI skills, so you can tell whether each one is alive, maintained and trustworthy before you adopt it. You can look up a repository, compare up to three side by side, and browse rankings. Every number is shown with its source and the time it was fetched.
 
 **Live site:** https://gitanalyze-eta.vercel.app
@@ -20,6 +23,31 @@ Specs are in [`docs/prd/`](docs/prd/). The status below comes from reading the c
 | **F7** Top repositories | Done | Rankings with language, status and archived filters, a result limit, and paging |
 | **F8** Stars-gained ranking | Done | Stars gained over 7 days, 30 days or 1 year, plus GitHub Trending (daily, weekly, monthly) |
 | **F9** Issue and PR trends | Partial | Only the decision brief's "Will my bug reports get answered?" rule exists, and its inputs aren't collected yet, so it always shows N/A. Issue and PR counts and charts are not built |
+
+## Security and access
+
+**The dashboard is public by design.** Anyone can browse rankings, open reports and compare repositories without an account. The data is public GitHub data, so visitor accounts would add friction without protecting anything.
+
+**Authentication protects the maintainer side.** The Django admin at [`/admin/`](https://gitanalyze-backend.vercel.app/admin/) needs a staff login; the **Admin** button in the dashboard header opens it. That gives two roles:
+
+| Role | Can |
+|---|---|
+| Visitor (no account) | Browse rankings, open reports, compare, export |
+| Maintainer (staff login) | Search and filter the watch list, queue AI rescans and health refetches |
+
+Maintainer accounts are created only from a terminal (`python backend/manage.py createsuperuser`), never through the web. In production, cookies are HTTPS-only, and GitHub data is read-only in the admin.
+
+**Refresh limit.** Each IP address gets 5 full refreshes per hour. A full refresh is a lookup that sends the backend to GitHub. Opening an up-to-date repository is free, and over the limit, a stored repository is still shown with its last fetch time. This keeps one visitor from draining the shared GitHub token budget.
+
+**Checks on every change.**
+- `ci.yml`: lint, format, types, migrations on PostgreSQL 16, backend tests with a 95% coverage gate, frontend tests, and Playwright end-to-end tests.
+- `security.yml`: gitleaks (secrets, full history), pip-audit (dependencies) and bandit (static analysis), also weekly.
+
+**Docs and tools.**
+- [OWASP Top 10:2025 checklist](docs/security/owasp-checklist.md), including the known gaps.
+- [Definition of Done](docs/security/definition-of-done.md).
+- A read-only `security-reviewer` Claude agent (`.claude/agents/`).
+- Claude Code hooks that block edits to `.env` files and to committed migrations (`.claude/hooks/`).
 
 ## Data sources and non-goals
 
@@ -56,13 +84,18 @@ Then open http://127.0.0.1:8000/. When `DEBUG` is on, which is the default off V
 ```bash
 python -m pytest                          # all backend tests (use the venv's python)
 python -m pytest -k parse_repo_input      # by name
-node --test frontend/tests/data.test.js   # frontend data layer
+python -m pytest --cov --cov-fail-under=95   # with the coverage gate CI uses
+node --test frontend/tests/*.js           # frontend tests (the glob is required)
 
 ruff check . && ruff format --check .
 mypy backend
+
+# end-to-end: start Django on :8000 and `python e2e/serve.py` on :8766 first
+pip install -r requirements-e2e.txt && python -m playwright install chromium
+python -m pytest -c e2e/pytest.ini -p no:django e2e
 ```
 
-Tests use recorded GitHub responses in `backend/tests/fixtures/` and never call the live API.
+Tests use recorded GitHub responses in `backend/tests/fixtures/` and never call the live API. CI runs all of the above on every pull request (see [Security and access](#security-and-access)).
 
 ## Project structure
 
@@ -76,20 +109,25 @@ backend/
   lookup/              parsing of pasted links and names (the pages parse input themselves)
   health/              status rule
   ai_capabilities/     AI skill detection rules
+  templates/, static/   the maintainer admin's look (GitAnalyze tokens, light/dark)
   tests/               pytest suite and recorded fixtures
 frontend/              static pages and scripts, plus their vercel.json
+e2e/                   Playwright end-to-end tests, local server and seed
 docs/prd/              PRD and feature specs F0–F9
 docs/design.md         design tokens, components and copy
-.github/workflows/     daily rankings refresh
+docs/claude/           CLAUDE.md modules (imported by CLAUDE.md)
+docs/security/         OWASP checklist and Definition of Done
+.claude/               Claude Code agents, skills, hooks and settings
+.github/workflows/     CI, security gates and the daily rankings refresh
 ```
 
 ## Deployment
 
 The app runs on Vercel as two parts:
 
-- **Backend:** the root `vercel.json` builds `api/index.py` with `@vercel/python` and routes `/api/*` to Django.
+- **Backend:** the root `vercel.json` builds `api/index.py` with `@vercel/python` and routes `/api/*`, `/admin/*` and `/static/*` to Django. `whitenoise` serves the admin's static files.
 - **Frontend:** `frontend/vercel.json` serves the static pages, maps `/repo/:owner/:name`, `/compare` and `/about` to their HTML files, and forwards `/api/*` to `https://gitanalyze-backend.vercel.app`.
 
-On Vercel, `DEBUG` is off by default, and `DJANGO_SECRET_KEY` must be set. The database is set with `DATABASE_URL` (the workflow describes it as a Neon connection URL).
+On Vercel, `DEBUG` is off by default, and `DJANGO_SECRET_KEY` must be set. Nothing runs migrations at build time: after a change adds one, run `python backend/manage.py migrate` against the production database from a terminal. The database is set with `DATABASE_URL` (the workflow describes it as a Neon connection URL).
 
-**Daily refresh.** `.github/workflows/refresh-rankings.yml` runs at 9:00 UTC, with backup checks at 9:25 and 9:50 that run only if no refresh has succeeded that day. It can also be started by hand. It runs `refresh_rankings --limit 1000`, `refresh_trending` and `refresh_ai` against the production database. It needs the repository secrets `DATABASE_URL` and `GH_API_TOKEN`; the token is passed to the app as `GITHUB_TOKEN`, because GitHub doesn't allow secret names that start with `GITHUB_`.
+**Daily refresh.** `.github/workflows/refresh-rankings.yml` runs at 9:00 UTC, with backup checks at 9:25 and 9:50 that run only if no refresh has succeeded that day. It can also be started by hand. It runs `refresh_rankings --limit 1000`, `refresh_trending` and `refresh_ai` against the production database, then `prune_refresh_counters` to delete expired refresh-limit rows. It needs the repository secrets `DATABASE_URL` and `GH_API_TOKEN`; the token is passed to the app as `GITHUB_TOKEN`, because GitHub doesn't allow secret names that start with `GITHUB_`.
