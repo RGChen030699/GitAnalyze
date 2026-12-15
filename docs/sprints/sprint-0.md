@@ -1,6 +1,6 @@
 # Sprint 0: Foundation
 
-**Dates:** Sat Nov 22, 2026 · **Planned (PRD §5):** repo setup, CLAUDE.md, CI, empty app deployed, F0 client and schema · **Done when:** "a test calls a mocked GitHub response through the client and saves it"
+**Dates:** Sun Nov 22, 2026 · **Planned (PRD §5):** repo setup, CLAUDE.md, CI, empty app deployed, F0 client and schema · **Done when:** "a test calls a mocked GitHub response through the client and saves it"
 
 ## Shipped
 
