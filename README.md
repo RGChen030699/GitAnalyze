@@ -24,6 +24,58 @@ Specs are in [`docs/prd/`](docs/prd/). The status below comes from reading the c
 | **F8** Stars-gained ranking | Done | Stars gained over 7 days, 30 days or 1 year, plus GitHub Trending (daily, weekly, monthly) |
 | **F9** Issue and PR trends | Partial | Only the decision brief's "Will my bug reports get answered?" rule exists, and its inputs aren't collected yet, so it always shows N/A. Issue and PR counts and charts are not built |
 
+## Architecture
+
+```mermaid
+flowchart LR
+    visitor(["Visitor<br/>no account"])
+    maintainer(["Maintainer<br/>staff login"])
+
+    subgraph vercel_fe["Vercel: gitanalyze-frontend"]
+        fe["Static pages<br/>index / repo / compare / about<br/>HTML + vanilla JS"]
+    end
+
+    subgraph vercel_be["Vercel: gitanalyze-backend (Django 5 + DRF)"]
+        api["Public API<br/>GET /api/rankings<br/>GET /api/repos/owner/name"]
+        limit["Refresh limit<br/>5 full refreshes / hour / IP"]
+        admin["Admin /admin/<br/>login required"]
+        gh["github_client<br/>the only module that calls GitHub<br/>auth, rate limits, retries, ETags"]
+    end
+
+    db[("Neon PostgreSQL 16<br/>repositories, snapshots,<br/>refresh_counter, auth")]
+
+    subgraph github_src["GitHub (data sources)"]
+        rest["REST API"]
+        raw["raw.githubusercontent.com"]
+        rss["GitHub Trending RSS"]
+    end
+
+    subgraph actions["GitHub Actions"]
+        daily["Daily refresh<br/>rankings, trending, AI scan,<br/>prune counters"]
+        ci["CI on every PR<br/>ruff, mypy, pytest 95% gate,<br/>node tests, Playwright E2E"]
+        sec["Security gates<br/>gitleaks, pip-audit, bandit"]
+    end
+
+    visitor -->|HTTPS| fe
+    fe -->|"/api rewrite"| api
+    maintainer -->|"Admin button"| admin
+    api --> limit
+    limit -->|"cache miss or stale"| gh
+    api -->|"cache-first, 24h"| db
+    admin --> db
+    gh --> db
+    gh --> rest
+    gh --> raw
+    gh --> rss
+    daily --> gh
+    daily --> db
+    ci -.->|"merge to main"| vercel_fe
+    ci -.->|"merge to main"| vercel_be
+    sec -.-> ci
+```
+
+How requests flow, the background jobs and the design decisions: [docs/architecture.md](docs/architecture.md).
+
 ## Security and access
 
 **The dashboard is public by design.** Anyone can browse rankings, open reports and compare repositories without an account. The data is public GitHub data, so visitor accounts would add friction without protecting anything.
@@ -115,6 +167,7 @@ frontend/              static pages and scripts, plus their vercel.json
 e2e/                   Playwright end-to-end tests, local server and seed
 docs/prd/              PRD and feature specs F0–F9
 docs/design.md         design tokens, components and copy
+docs/architecture.md   architecture diagram and request flow
 docs/claude/           CLAUDE.md modules (imported by CLAUDE.md)
 docs/security/         OWASP checklist and Definition of Done
 docs/sprints/          sprint summaries, plan vs actual
