@@ -109,13 +109,17 @@ def test_H6_entry_point_exposes_the_django_wsgi_app() -> None:
     assert type(app).__name__ == "WSGIHandler"
 
 
-def test_H7_root_vercel_json_routes_api_to_the_entry_point_only() -> None:
+def test_H7_root_vercel_json_routes_only_api_admin_and_static_to_the_entry_point() -> None:
     config = json.loads(ROOT_VERCEL.read_text())
 
     assert config["builds"] == [
         {"src": "api/index.py", "use": "@vercel/python", "config": config["builds"][0]["config"]}
     ]
-    assert config["routes"] == [{"src": "/api/(.*)", "dest": "api/index.py"}]
+    assert config["routes"] == [
+        {"src": "/api/(.*)", "dest": "api/index.py"},
+        {"src": "/admin/(.*)", "dest": "api/index.py"},  # maintainer login (admin-auth AUTH7)
+        {"src": "/static/(.*)", "dest": "api/index.py"},
+    ]
 
 
 def test_H7_nothing_runs_migrations_at_build_or_refresh_time() -> None:
