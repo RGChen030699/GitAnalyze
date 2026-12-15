@@ -124,6 +124,16 @@
     return isFinite(seconds) ? Math.max(1, Math.ceil(seconds / 60)) : null;
   }
 
+  /** What the report and compare pages say when a lookup fails (refresh limit: RL1). */
+  function lookupProblem(status, detail, full, retryAfter) {
+    const mins = busyMinutes(retryAfter);
+    if (status === 404) return detail || `We couldn’t find a public repository at ${full}`;
+    if (status === 429) {
+      return detail || `Refresh limit reached: 5 full refreshes per hour. Try again in ${mins ? mins + (mins === 1 ? ' minute' : ' minutes') : 'a few minutes'}.`;
+    }
+    return mins ? `GitHub is busy. Try again in ${mins} minutes.` : 'GitHub is busy. Try again in a few minutes.';
+  }
+
   /** Same wording as the report pages' sample helper it replaces. */
   function agoLabel(t, now) {
     if (missing(t)) return 'N/A';
@@ -272,7 +282,7 @@
 
   return {
     DAY, WEEK, missing, show, compareNullable, sumKnown, daysAgo, statusTone, rankingsQuery, toRow,
-    weeksFromHistory, daysFromHistory, briefFindings, compareRecord, utcStamp, updatedLabel, busyMinutes, lastFetched,
+    weeksFromHistory, daysFromHistory, briefFindings, compareRecord, utcStamp, updatedLabel, busyMinutes, lookupProblem, lastFetched,
     agoLabel, reportModel, readmeStep,
   };
 });

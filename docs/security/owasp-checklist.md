@@ -16,7 +16,7 @@ maintainers' admin logins.
 | A03 | Software Supply Chain Failures | Covered, one gap |
 | A04 | Cryptographic Failures | Covered |
 | A05 | Injection | Covered |
-| A06 | Insecure Design | Covered, one gap |
+| A06 | Insecure Design | Covered |
 | A07 | Authentication Failures | Covered, one gap |
 | A08 | Software or Data Integrity Failures | Covered |
 | A09 | Security Logging and Alerting Failures | Partly covered |
@@ -58,7 +58,8 @@ maintainers' admin logins.
 
 - No visitor accounts by design: there is no personal data to protect, and nothing to take over.
 - Cache-first: a looked-up repository is served from the database for 24 hours (F1 L4), and rankings refresh once a day, never per request.
-- **Gap:** `GET /api/repos/{owner}/{name}` for an uncached repository spends GitHub requests, and it has no per-client throttle. Heavy traffic could drain the 5,000/hour budget, which would slow lookups, not expose data. Close it with a DRF throttle (`AnonRateThrottle`) on that view.
+- Refresh limit: each IP address gets **5 full refreshes per hour**. A full refresh is a lookup that goes to GitHub (a new or stale repository, or a stale health or AI panel); opening an up-to-date repository is free. Over the limit, a stored repository is served as it is, and an unknown one gets a `429` with `Retry-After` (`repositories/refresh_limit.py`, `test_RL1`–`test_RL8`).
+- The counter lives in the database (`refresh_attempt`), so it holds across every serverless instance. It keys on `x-real-ip`, which Vercel overwrites, so a client can't fake it; this was measured through the dashboard's `/api` proxy. Addresses are stored only as an HMAC with the secret key. If the table is missing (migration not yet run), the limit fails open and logs a warning, so lookups keep working.
 
 ## A07 Authentication Failures
 

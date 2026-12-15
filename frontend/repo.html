@@ -1020,9 +1020,8 @@ async function load(){
   loaded();
   if (!res || !res.ok) {
     const body = res ? await res.json().catch(() => ({})) : {};
-    const mins = res ? GAData.busyMinutes(res.headers.get('Retry-After')) : null;
-    showProblem(owner, name, res && res.status === 404 ? (body.detail || `We couldn’t find a public repository at ${owner}/${name}`)
-      : mins ? `GitHub is busy. Try again in ${mins} minutes.` : 'GitHub is busy. Try again in a few minutes.');
+    showProblem(owner, name, GAData.lookupProblem(res && res.status, body.detail, `${owner}/${name}`,
+      res && res.headers.get('Retry-After')));
     return;
   }
   DETAIL = await res.json();
