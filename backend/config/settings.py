@@ -141,6 +141,8 @@ CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 # proxy and says so in X-Forwarded-Proto; without this, Django sees http and CSRF fails.
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+# Refresh limit: on Vercel, x-real-ip is the visitor (Vercel overwrites client-sent values).
+TRUST_X_REAL_IP = ON_VERCEL
 if ON_VERCEL:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 

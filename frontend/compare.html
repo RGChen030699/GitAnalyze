@@ -363,7 +363,7 @@ async function fetchOne(full){
   try { res = await fetch('/api/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name)); } catch (_) { res = null; }
   if (!res || !res.ok) {
     const body = res ? await res.json().catch(() => ({})) : {};
-    toast(res && res.status === 404 ? (body.detail || `We couldn’t find a public repository at ${full}`) : 'GitHub is busy. Try again in a few minutes.');
+    toast(GAData.lookupProblem(res && res.status, body.detail, full, res && res.headers.get('Retry-After')));
     return false;
   }
   const det = await res.json(); det.fetched_at = det.fetched_at || GAData.lastFetched(det); const { P, D, A } = GAData.reportModel(det, NOW);
