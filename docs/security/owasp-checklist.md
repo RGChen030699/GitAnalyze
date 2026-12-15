@@ -13,7 +13,7 @@ maintainers' admin logins.
 |---|---|---|
 | A01 | Broken Access Control (incl. SSRF) | Covered |
 | A02 | Security Misconfiguration | Covered |
-| A03 | Software Supply Chain Failures | Covered, one gap |
+| A03 | Software Supply Chain Failures | Covered |
 | A04 | Cryptographic Failures | Covered |
 | A05 | Injection | Covered |
 | A06 | Insecure Design | Covered, one gap |
@@ -39,7 +39,7 @@ maintainers' admin logins.
 - `pip-audit` checks runtime and dev requirements on every PR, on every push and weekly (`.github/workflows/security.yml`).
 - New dependencies need a stated reason (CLAUDE.md), and each one in `requirements.txt` carries its reason as a comment.
 - gitleaks is pinned to an exact version and scans the full history.
-- **Gap:** GitHub Actions are pinned to major tags (`@v4`), not commit SHAs. Close it by pinning to SHAs and letting Dependabot bump them.
+- Every GitHub Action is pinned to a full commit SHA with its version in a comment, so a moved tag can't change what CI runs (`test_A03_*`, #16). Dependabot (`.github/dependabot.yml`) proposes weekly updates for the pins and for pip requirements, as PRs that CI and the security gates check.
 
 ## A04 Cryptographic Failures
 

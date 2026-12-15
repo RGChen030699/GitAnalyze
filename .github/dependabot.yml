@@ -1,0 +1,16 @@
+# Keeps pinned GitHub Actions (commit SHAs, issue #16) and Python requirements up to date.
+# Each update arrives as a pull request, so CI and the security gates check it before merge.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
