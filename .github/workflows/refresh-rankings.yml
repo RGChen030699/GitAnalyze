@@ -73,3 +73,9 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           GITHUB_TOKEN: ${{ secrets.GH_API_TOKEN }}
+      - name: Delete expired refresh-limit counters
+        if: steps.check.outputs.done != 'true'
+        continue-on-error: true # never let housekeeping fail the rankings refresh
+        run: python backend/manage.py prune_refresh_counters
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

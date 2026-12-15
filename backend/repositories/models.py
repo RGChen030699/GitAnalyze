@@ -71,15 +71,17 @@ class StarWeek(models.Model):
         return f"{self.repository_id} {self.week_start}"
 
 
-class RefreshAttempt(models.Model):
-    """One full refresh (a lookup that goes to GitHub) by one client, for the hourly limit.
+class RefreshCounter(models.Model):
+    """Full refreshes (lookups that go to GitHub) by one client in its current hourly window.
 
-    `client` is a keyed hash of the IP address, never the address itself. Rows older than the
-    window are deleted as new ones arrive.
+    One row per client, locked while it is checked and bumped, so parallel requests queue instead
+    of all passing the check. `client` is a keyed hash of the address, never the address itself.
+    The daily job deletes rows whose window has ended.
     """
 
-    client = models.CharField(max_length=64, db_index=True)
-    at = models.DateTimeField(db_index=True)
+    client = models.CharField(max_length=64, unique=True)
+    window_start = models.DateTimeField(db_index=True)
+    count = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        db_table = "refresh_attempt"
+        db_table = "refresh_counter"
