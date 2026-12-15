@@ -30,11 +30,28 @@ def test_AUTH8_login_page_is_branded_gitanalyze(client: Client) -> None:
 
 
 @pytest.mark.django_db
-def test_AUTH8_login_page_keeps_the_light_dark_button(client: Client) -> None:
+def test_AUTH8_login_page_has_the_sites_light_dark_button(client: Client) -> None:
     html = client.get("/admin/login/").content.decode()
 
-    assert 'class="theme-toggle"' in html
-    assert "admin/js/theme.js" in html
+    assert 'id="themeBtn"' in html
+    assert ">Dark mode<" in html
+    assert "gitanalyze/admin-theme.js" in html
+    assert 'class="theme-toggle"' not in html  # Django's 3-way button is replaced
+
+
+@pytest.mark.django_db
+def test_AUTH8_login_page_has_a_back_button_to_the_dashboard(client: Client) -> None:
+    html = client.get("/admin/login/").content.decode()
+
+    assert f'class="ga-back" href="{settings.FRONTEND_ORIGIN}/"' in html
+    assert ">Back<" in html
+
+
+@pytest.mark.django_db
+def test_AUTH8_login_page_says_who_signs_in(client: Client) -> None:
+    html = client.get("/admin/login/").content.decode()
+
+    assert "<h1>Maintainer sign-in</h1>" in html
 
 
 @pytest.mark.django_db
