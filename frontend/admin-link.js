@@ -9,8 +9,10 @@
 })(typeof self !== 'undefined' ? self : this, () => {
   'use strict';
   const ADMIN_URL = 'https://gitanalyze-backend.vercel.app/admin/';
-  const STYLE = '#adminLink{width:auto;padding:0 12px;font-size:14px;font-weight:500;white-space:nowrap;' +
-    'border:1px solid var(--line);text-decoration:none}';
+  // Accent fill, like the Check button and the logo, so maintainers can find it.
+  const STYLE = '#adminLink{width:auto;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap;' +
+    'background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);text-decoration:none}' +
+    '#adminLink:hover{filter:brightness(1.08)}';
 
   function themeFromHash(hash) {
     const m = /^#theme=(dark|light)$/.exec(hash || '');
@@ -53,5 +55,5 @@
     themeBtn.insertAdjacentElement('afterend', link);
   }
 
-  return { ADMIN_URL, adminHref, themeFromHash, applyHashTheme, mountAdminLink };
+  return { ADMIN_URL, STYLE, adminHref, themeFromHash, applyHashTheme, mountAdminLink };
 });
