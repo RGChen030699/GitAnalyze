@@ -51,7 +51,8 @@ def test_AUTH8_login_page_has_a_back_button_to_the_dashboard(client: Client) -> 
 def test_AUTH8_login_page_says_who_signs_in(client: Client) -> None:
     html = client.get("/admin/login/").content.decode()
 
-    assert "<h1>Maintainer sign-in</h1>" in html
+    assert "<h1>Admin sign-in</h1>" in html
+    assert "Authorized users only. If you are not an authorized user, please return to the dashboard." in html
 
 
 @pytest.mark.django_db
