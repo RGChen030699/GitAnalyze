@@ -277,6 +277,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 .colh a:hover{text-decoration:underline}
 .colh .rm{width:32px;height:32px;border-radius:8px;border:none;background:transparent;color:var(--ink-3);cursor:pointer;display:grid;place-items:center;flex:none}
 .colh .rm:hover{background:var(--surface-2);color:var(--ink)}
+.one-left{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.one-chip{display:inline-flex;align-items:center;gap:2px;padding:0 0 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:15px}
+.one-chip a{color:var(--ink);text-decoration:none}
+.one-chip a:hover{text-decoration:underline}
+.one-chip .rm{width:44px;height:44px;border-radius:999px;border:none;background:transparent;color:var(--ink-3);cursor:pointer;display:grid;place-items:center}
+.one-chip .rm:hover{background:var(--surface);color:var(--ink)}
 .colh svg.ls{display:block}
 .addcol{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px dashed var(--line);border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:14px}
 .addcol:hover{border-color:var(--ink-3);color:var(--ink)}
@@ -459,7 +465,7 @@ function render(){
 }
 function renderEmpty(){
   $('#body').innerHTML = `<div class="panel empty"><h2>${fulls.length ? 'Add one more repository to compare' : 'There are no repositories to compare yet'}</h2>
-    <p class="note" style="font-size:15px">${fulls.length ? `You have <span class="mono">${esc(fulls[0])}</span>. ` : 'Add at least two. '}Search for one, or press the plus button next to any repository in the rankings.</p>
+    ${GAData.compareEmptyIntro(fulls, X)}
     <form class="lookup-box" id="cmpSearch" role="search" style="display:flex;flex-wrap:wrap;gap:6px;padding:5px;width:min(100%,640px);background:var(--surface);border:2px solid var(--line);border-radius:14px">
       <label for="cmpQ" style="position:absolute;left:-9999px">Search repositories</label>
       <input id="cmpQ" type="text" spellcheck="false" autocomplete="off" placeholder="owner/repo, a GitHub link, or a name" style="flex:1 1 260px;min-height:40px;border:none;background:transparent;padding:0 10px;font-family:var(--mono);font-size:14px;outline:none">
