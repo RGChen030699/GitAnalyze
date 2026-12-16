@@ -136,6 +136,9 @@ REST_FRAMEWORK = {
 
 # F0 C1: the GitHub client reads this; it fails with a clear error if missing.
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+# Admin "Run full refresh now": a fine-grained token with Actions read and write on this repo only.
+GITHUB_DISPATCH_TOKEN = os.environ.get("GITHUB_DISPATCH_TOKEN", "")
+GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY_NAME", "RGChen030699/GitAnalyze")
 
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:8080").rstrip("/")
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
