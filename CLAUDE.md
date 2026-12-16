@@ -4,7 +4,7 @@ GitAnalyze shows real GitHub data about open-source repositories and AI skills: 
 
 ## Product context
 
-@docs/prd/PRD.md
+It's for developers checking two or three candidate libraries, tools or AI skills before adopting one, and for leads who must justify that choice to a team. The full product requirements (personas, jobs, priorities, build order, non-goals) are in `docs/prd/PRD.md`. It is deliberately not imported, to keep every session's context small: read it for product questions. The non-goals that affect code are in the Don'ts below.
 
 Feature specs are in `docs/prd/F*.md`. **Read the spec for a feature before planning or coding it.** These files are deliberately not imported here; load only the one you need.
 
@@ -27,6 +27,7 @@ Other reference docs, also not imported. Read them only when the task needs them
 
 | Doc | Read when |
 |---|---|
+| `docs/prd/PRD.md` | Product questions: who it's for, priorities, build order, non-goals |
 | `docs/design.md` | Any frontend/UI work: tokens, components, screens, states, copy, accessibility |
 | `docs/research/mom-test-transcripts.md` | Product questions: why a feature exists or who it's for. Don't load it for coding tasks |
 
