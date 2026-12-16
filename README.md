@@ -38,7 +38,7 @@ flowchart LR
     subgraph vercel_be["Vercel: gitanalyze-backend (Django 5 + DRF)"]
         api["Public API<br/>GET /api/rankings<br/>GET /api/repos/owner/name"]
         limit["Refresh limit<br/>25 full refreshes / hour / IP"]
-        admin["Admin /admin/<br/>login required"]
+        admin["Admin /admin/<br/>login required<br/>out-of-schedule refreshes"]
         gh["github_client<br/>the only module that calls GitHub<br/>auth, rate limits, retries, ETags"]
     end
 
@@ -67,6 +67,7 @@ flowchart LR
     gh --> rest
     gh --> raw
     gh --> rss
+    admin -.->|"Run full refresh now"| daily
     daily --> gh
     daily --> db
     ci -.->|"merge to main"| vercel_fe
