@@ -1,4 +1,4 @@
-"""Refresh limit (OWASP A06 gap): each IP address gets 50 full refreshes per hour.
+"""Refresh limit (OWASP A06 gap): each IP address gets 25 full refreshes per hour.
 
 A full refresh is a repository lookup that sends the backend to GitHub: a repository not seen in
 24 hours, or one whose health or AI panel is stale. Opening an up-to-date repository is free.
@@ -21,7 +21,7 @@ from repositories.models import RefreshCounter, Repository
 from repositories.refresh_limit import REFRESH_LIMIT, client_key, prune_expired, take_refresh
 
 NOW = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
-LIMIT_TEXT = "Refresh limit reached: 50 full refreshes per hour. Try again in"
+LIMIT_TEXT = "Refresh limit reached: 25 full refreshes per hour. Try again in"
 
 
 def make_repo(full_name: str, age: timedelta = timedelta(hours=1)) -> Repository:
@@ -68,8 +68,8 @@ def lookup(client: Client, full_name: str, ip: str = "198.51.100.7") -> Any:
     return client.get(f"/api/repos/{full_name}", REMOTE_ADDR=ip)
 
 
-def test_RL0_the_limit_is_50_full_refreshes_per_hour() -> None:
-    assert REFRESH_LIMIT == 50
+def test_RL0_the_limit_is_25_full_refreshes_per_hour() -> None:
+    assert REFRESH_LIMIT == 25
 
 
 @pytest.mark.django_db
