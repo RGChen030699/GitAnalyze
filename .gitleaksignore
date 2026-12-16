@@ -1,0 +1,5 @@
+# Reviewed false positives only, one exact finding per line (commit:file:rule:line).
+# Anything else gitleaks finds still fails the Security workflow.
+
+# Made-up password for a throwaway test user in an in-memory test database (PR #42).
+4073d0e65ad83a36623f65388532bc300033808c:backend/tests/test_login_case.py:generic-api-key:44
