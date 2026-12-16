@@ -102,6 +102,7 @@ Maintainer accounts are created only from a terminal (`python backend/manage.py 
 - [OWASP Top 10:2025 checklist](docs/security/owasp-checklist.md), including the known gaps.
 - [Definition of Done](docs/security/definition-of-done.md).
 - A read-only `security-reviewer` Claude agent (`.claude/agents/`).
+- Claude Code auto memory, on and in use: [docs/memory/](docs/memory/).
 - Claude Code hooks that block edits to `.env` files and to committed migrations (`.claude/hooks/`).
 
 ## Data sources and non-goals
