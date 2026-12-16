@@ -7,7 +7,7 @@ GitAnalyze shows real GitHub data about open-source repositories and AI skills, 
 
 **Live site:** https://gitanalyze-eta.vercel.app  
 **Video walkthrough:** https://youtu.be/_Kz5biR2WbU  
-**Blog post:** [How to check an open-source repo or AI skill before you adopt it](https://dev.to/kmegamind/how-to-check-an-open-source-repo-or-ai-skill-before-you-adopt-it-in-2026-4omg)
+**Blog posts:** [How to check an open-source repo or AI skill before you adopt it](https://dev.to/kmegamind/how-to-check-an-open-source-repo-or-ai-skill-before-you-adopt-it-in-2026-4omg) (Yue) · [Building GitAnalyze with Claude Code](https://dev.to/rgchen030699/building-gitanalyze-with-claude-code-58og) (Richard)
 
 ## Features
 
