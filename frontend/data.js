@@ -124,6 +124,20 @@
     return isFinite(seconds) ? Math.max(1, Math.ceil(seconds / 60)) : null;
   }
 
+  /** Compare with fewer than two repositories (F5): the one left shows as a chip with a remove
+      button, so it can be cleared like any other column. `x` is the close icon's SVG. */
+  function compareEmptyIntro(fulls, x) {
+    const e = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const hint = 'Search for one, or press the plus button next to any repository in the rankings.';
+    if (!fulls.length) return `<p class="note" style="font-size:15px">Add at least two. ${hint}</p>`;
+    const full = fulls[0], [owner, name] = full.split('/');
+    const href = `/repo/${encodeURIComponent(owner)}/${encodeURIComponent(name || '')}`;
+    return `<div class="one-left"><span class="note" style="font-size:15px">You have</span>` +
+      `<span class="one-chip"><a class="mono" href="${e(href)}">${e(full)}</a>` +
+      `<button class="rm" type="button" data-rm="${e(full)}" aria-label="Remove ${e(full)} from compare">${x}</button></span></div>` +
+      `<p class="note" style="font-size:15px">${hint}</p>`;
+  }
+
   /** What the report and compare pages say when a lookup fails (refresh limit: RL1). */
   function lookupProblem(status, detail, full, retryAfter) {
     const mins = busyMinutes(retryAfter);
@@ -282,7 +296,7 @@
 
   return {
     DAY, WEEK, missing, show, compareNullable, sumKnown, daysAgo, statusTone, rankingsQuery, toRow,
-    weeksFromHistory, daysFromHistory, briefFindings, compareRecord, utcStamp, updatedLabel, busyMinutes, lookupProblem, lastFetched,
+    weeksFromHistory, daysFromHistory, briefFindings, compareRecord, utcStamp, updatedLabel, busyMinutes, lookupProblem, compareEmptyIntro, lastFetched,
     agoLabel, reportModel, readmeStep,
   };
 });
