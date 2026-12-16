@@ -11,6 +11,9 @@
 | Sun Dec 6 (morning) | Yue | HW5 kickoff: picked my two skills, `/check-spec` and `/check-api` | Write `/check-spec` v1, connect the GitHub MCP, run it on F2 | — |
 | Sun Dec 6 (afternoon) | Yue | `/check-spec` v1 → v2 on F2. v1 said "30 PASS" but its table had 29, so v2 recounts from the rows and splits Tested from Shown. Ran v2 on F4 and filed #3 and #4 | `/check-api` v1 | `/check-api` v1 sent 0 requests: `Bash(curl:*)` is denied in `.claude/settings.json`. Kept the deny rule and redesigned the skill instead |
 | Sun Dec 6 (evening) | Yue | `/check-api` v2: I run `probe.sh`, Claude judges the output. Worked locally and on production. Opened and merged PR #5 (HW5) and PR #6 (product README) | Hand #3 and #4 to Richard; v3 ideas are in the CHANGELOGs | The probe prints only 400 bytes per body, so 10 rankings rows stayed UNVERIFIED |
+| Sun Dec 6 (early afternoon) | Richard | `/ship` skill v1 → v2, Playwright MCP added at project scope. Fixed null characters in the AI panel that Postgres couldn't store (`[red]` → `[green]`) | Make the skill confirm the production deploy, not a preview | Claude Code 2.1.337 has a built-in `/ship`, so I renamed mine to `/deploy` (v2.3) |
+| Sun Dec 6 (afternoon) | Richard | `/check-live` v1 → v2 from a run against production. It found a missing favicon (404 on every visit), which I fixed test first | Run it again and log the runs with screenshots | Run 3 used a stale page reference; v2.1 adds a rule to re-read the page before clicking |
+| Sun Dec 6 (late afternoon) | Richard | `/check-live` v2.1 run 4: 0 failed calls. HW5 retrospective cut to two pages, saved as a PDF with links | Fix #3 and #4 from Yue's `/check-spec` run | — |
 
 ## Plan
 
