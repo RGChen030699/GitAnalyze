@@ -12,6 +12,8 @@
 | Fri Dec 11 (afternoon) | Yue | Plan in `docs/plans/f0-daily-job-reliability.md`: Neon closes the idle connection while the client sleeps for a quota reset, and a 30-minute timeout can't cover a reset wait | TDD the fix: `ensure_usable_connection`, reconnect after a sleep, log the wait | — |
 | Fri Dec 11 (evening) | Yue | Five `[red]` → `[green]` pairs, timeout 30 → 90 minutes, PR #7 merged | Watch the next scheduled runs | — |
 | Sat Dec 12 | Yue | First scheduled refreshes after #7 all succeeded (and every run through Dec 15) | Idea for later: alert when a refresh fails (now issue #19) | — |
+| Fri Dec 11 (afternoon) | Richard | Skills/Rules filter on the rankings (F4/F7). Rows now carry the flag the filter reads | Tidy the other filters | The first version had no data, because the table rows never got the flag; fixed test first |
+| Fri Dec 11 (late afternoon) | Richard | "Archived" became a Hide/Show switch, and the AI filter is now labelled "AI capabilities" (F7) | P3 hardening: CI, admin sign-in, security | — |
 
 ## Plan
 

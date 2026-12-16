@@ -11,6 +11,12 @@
 | Tue Dec 15 (morning) | Yue | Checked the repo against the P3 rubric: missing an AI PR review stage, a test-running Stop hook, human PR reviews and standups | Build the two missing pieces in parallel | Local `main` was 69 commits behind; pulled first |
 | Tue Dec 15 (afternoon) | Yue | Two features in parallel, each in its own git worktree: #33 AI PR review workflow (`claude-code-action`, C.L.E.A.R. prompt) and #32 Stop hook that blocks finishing while pytest is red (`[red]` → `[green]`) | Review Richard's #8–#24 with C.L.E.A.R.; Richard reviews #32 and #33 | #33 needs a `CLAUDE_CODE_OAUTH_TOKEN` repo secret before the AI review can run |
 | Tue Dec 15 (evening) | Yue | C.L.E.A.R. reviews on Richard's PRs | Video script, blog post, reflection | — |
+| Mon Dec 14 (evening) | Richard | Maintainer-only admin sign-in, with the dashboard kept public. Restyled the admin to match the site, with the same light/dark mode | CI and security gates | `ModelAdmin` isn't subscriptable at runtime, which broke the admin typing; fixed |
+| Mon Dec 14 (night) | Richard | CI (#8): lint, types, Postgres 16, 95% coverage gate, E2E. Security (#9): gitleaks, pip-audit, bandit. Split CLAUDE.md (#10), OWASP checklist and security-reviewer agent (#11), hooks (#12) | Limit public refreshes so no one can burn our GitHub token | — |
+| Tue Dec 15 (early morning) | Richard | Refresh limit per IP (#14): counter row locked while it's updated, IPv6 grouped per /64. README security section (#15), sprint summaries (#31) | Pin the GitHub Actions to commit SHAs (#16) | Needed the real visitor IP behind Vercel, so I added a temporary probe first (#13). `test_AUTH2` went red because its fixed date fell behind the real clock (#23) |
+| Tue Dec 15 (afternoon) | Richard | Admin button uses the accent fill (#40), Mermaid architecture diagram (#41) | Admin "Run full refresh now" | — |
+| Tue Dec 15 (night) | Richard | Case-insensitive admin username (#42), "Run full refresh now" (#43), removable last repo on compare (#44), limit set to 25 per hour (#46) | Pre-commit secret scan, PR template | gitleaks flagged a fake test password; reviewed it and allowed that one finding (#42) |
+| Wed Dec 16 (early morning) | Richard | Auto memory evidence (#48), gitleaks pre-commit (#50) and PR template (#51) built in parallel worktrees, parallel-dev doc and sprint plans (#52). C.L.E.A.R. reviews on Yue's #32, #33 and #47 | Blog, video, reflection | `GITHUB_DISPATCH_TOKEN` not set in Vercel yet, so the full refresh button shows a setup message |
 
 ## Plan
 
