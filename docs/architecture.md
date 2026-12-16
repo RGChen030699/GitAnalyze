@@ -11,7 +11,7 @@ flowchart LR
 
     subgraph vercel_be["Vercel: gitanalyze-backend (Django 5 + DRF)"]
         api["Public API<br/>GET /api/rankings<br/>GET /api/repos/owner/name"]
-        limit["Refresh limit<br/>5 full refreshes / hour / IP"]
+        limit["Refresh limit<br/>50 full refreshes / hour / IP"]
         admin["Admin /admin/<br/>login required"]
         gh["github_client<br/>the only module that calls GitHub<br/>auth, rate limits, retries, ETags"]
     end
@@ -53,7 +53,7 @@ flowchart LR
 1. **A visitor** opens the dashboard on the frontend project. It's static HTML and JavaScript, with no build step.
 2. The pages call `/api/...` on their own domain. The frontend's `vercel.json` rewrites that to the **backend project** (Django REST Framework). Vercel still passes the visitor's real IP address through, which the refresh limit relies on.
 3. **Cache-first:** a repository fetched within 24 hours is served straight from **Neon PostgreSQL**, with the source and fetch time of every number (F6).
-4. A lookup that has to go to GitHub (new or stale) counts as a **full refresh**: 5 per hour per IP address. It then goes through `github_client/`, the only code that talks to GitHub. The client handles auth, rate limits, retries on 202/403/429, and ETags.
+4. A lookup that has to go to GitHub (new or stale) counts as a **full refresh**: 50 per hour per IP address. It then goes through `github_client/`, the only code that talks to GitHub. The client handles auth, rate limits, retries on 202/403/429, and ETags.
 5. **Maintainers** use the **Admin** button to reach the Django admin (staff login). From there they search the watch list and queue AI rescans or health refetches.
 
 ## Background work

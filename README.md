@@ -37,7 +37,7 @@ flowchart LR
 
     subgraph vercel_be["Vercel: gitanalyze-backend (Django 5 + DRF)"]
         api["Public API<br/>GET /api/rankings<br/>GET /api/repos/owner/name"]
-        limit["Refresh limit<br/>5 full refreshes / hour / IP"]
+        limit["Refresh limit<br/>50 full refreshes / hour / IP"]
         admin["Admin /admin/<br/>login required"]
         gh["github_client<br/>the only module that calls GitHub<br/>auth, rate limits, retries, ETags"]
     end
@@ -89,7 +89,7 @@ How requests flow, the background jobs and the design decisions: [docs/architect
 
 Maintainer accounts are created only from a terminal (`python backend/manage.py createsuperuser`), never through the web. In production, cookies are HTTPS-only, and GitHub data is read-only in the admin.
 
-**Refresh limit.** Each IP address gets 5 full refreshes per hour. A full refresh is a lookup that sends the backend to GitHub. Opening an up-to-date repository is free, and over the limit, a stored repository is still shown with its last fetch time. This keeps one visitor from draining the shared GitHub token budget.
+**Refresh limit.** Each IP address gets 50 full refreshes per hour. A full refresh is a lookup that sends the backend to GitHub. Opening an up-to-date repository is free, and over the limit, a stored repository is still shown with its last fetch time. This keeps one visitor from draining the shared GitHub token budget.
 
 **Checks on every change.**
 - `ci.yml`: lint, format, types, migrations on PostgreSQL 16, backend tests with a 95% coverage gate, frontend tests, and Playwright end-to-end tests.
