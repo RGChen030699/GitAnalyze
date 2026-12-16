@@ -2,6 +2,17 @@
 
 **Dates:** Mon Nov 23 – Wed Nov 25, 2026 · **Planned (PRD §5):** F1, F2, F6 data fields · **Done when:** "paste a link → see a health summary with source and date on every number"
 
+## Plan
+
+*Written up after the sprint from PRD §5 and the issues; the plan itself was set at the start.*
+
+- **Goal:** "Check one repository".
+- **Scope:**
+  - F1 lookup: paste a link or search (L1–L7)
+  - F2 health summary and status rules
+  - F6 source and fetch time on every number
+- **Done when:** Paste a link and see a health summary with source and date on every number.
+
 ## Shipped
 
 - **F1 lookup:** the parser's remaining criteria (PR #1 by Yue: L1; PR #2 by Richard: criteria 2–6), and pasted links and `owner/name` opening a report or comparison.

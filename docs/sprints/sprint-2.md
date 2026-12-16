@@ -12,6 +12,17 @@
 | Sun Dec 6 (afternoon) | Yue | `/check-spec` v1 → v2 on F2. v1 said "30 PASS" but its table had 29, so v2 recounts from the rows and splits Tested from Shown. Ran v2 on F4 and filed #3 and #4 | `/check-api` v1 | `/check-api` v1 sent 0 requests: `Bash(curl:*)` is denied in `.claude/settings.json`. Kept the deny rule and redesigned the skill instead |
 | Sun Dec 6 (evening) | Yue | `/check-api` v2: I run `probe.sh`, Claude judges the output. Worked locally and on production. Opened and merged PR #5 (HW5) and PR #6 (product README) | Hand #3 and #4 to Richard; v3 ideas are in the CHANGELOGs | The probe prints only 400 bytes per body, so 10 rankings rows stayed UNVERIFIED |
 
+## Plan
+
+*Written up after the sprint from PRD §5 and the issues; the plan itself was set at the start.*
+
+- **Goal:** "History and AI".
+- **Scope:**
+  - F3 star history
+  - F4 AI capabilities and trust signals
+  - HW5: /check-spec and /check-api skills, GitHub MCP, product README
+- **Done when:** Star history chart and AI capability panel work on any public repository.
+
 ## Shipped
 
 - **Richard (HW5):**
