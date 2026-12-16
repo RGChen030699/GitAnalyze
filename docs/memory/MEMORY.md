@@ -1,0 +1,5 @@
+- [Richard Chen](user-richard.md): the user; partner Yue (Kmegamind)
+- [Project 3 deadline](project-3-deadline.md): GitAnalyze is due finals week, Dec 2026
+- [Plain wording](feedback-plain-wording.md): short, plain docs, slides and scripts, no drama
+- [Plan before values](feedback-plan-before-values.md): show numbers or a plan first; don't re-ask questions
+- [PR review workflow](pr-review-workflow.md): PR with green CI for every change; C.L.E.A.R. cross-review
