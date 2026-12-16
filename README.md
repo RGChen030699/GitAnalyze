@@ -151,7 +151,7 @@ pip install -r requirements-e2e.txt && python -m playwright install chromium
 python -m pytest -c e2e/pytest.ini -p no:django e2e
 ```
 
-Turn on the pre-commit checks once per clone. They scan each commit for secrets with gitleaks and run ruff before the commit is made:
+Turn on the pre-commit checks once per clone. They scan each commit for secrets with gitleaks before it is made:
 
 ```bash
 pre-commit install

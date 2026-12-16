@@ -1,13 +1,9 @@
-# Local checks before every commit. Turn on once per clone:
+# Secret scan before every commit. Turn on once per clone:
 #   pip install -r requirements-dev.txt && pre-commit install
 # gitleaks matches the version in .github/workflows/security.yml (a test keeps them in step).
+# Formatting and lint already run in the Claude Code hooks and in CI.
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.28.0
     hooks:
       - id: gitleaks
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.6
-    hooks:
-      - id: ruff
-      - id: ruff-format
