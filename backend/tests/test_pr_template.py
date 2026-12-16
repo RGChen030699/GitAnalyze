@@ -16,7 +16,7 @@ def test_PR_template_asks_for_ai_disclosure_metadata() -> None:
 def test_PR_template_has_the_clear_review_checklist() -> None:
     text = TEMPLATE.read_text()
 
-    for step in ("Context", "Logic", "Edge cases", "Architecture", "Risks"):
+    for step in ("C: Context", "L: Logic", "E: Evidence", "A: Architecture", "R: Risk"):
         assert step in text, step
 
 
