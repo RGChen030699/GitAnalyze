@@ -35,7 +35,7 @@ flowchart LR
         fe["Static pages<br/>index / repo / compare / about<br/>HTML + vanilla JS"]
     end
 
-    subgraph vercel_be["Vercel: gitanalyze-backend (Django 5 + DRF)"]
+    subgraph vercel_be["Vercel: gitanalyze-backend"]
         api["Public API<br/>GET /api/rankings<br/>GET /api/repos/owner/name"]
         limit["Refresh limit<br/>25 full refreshes / hour / IP"]
         admin["Admin /admin/<br/>login required<br/>out-of-schedule refreshes"]
@@ -44,7 +44,7 @@ flowchart LR
 
     db[("Neon PostgreSQL 16<br/>repositories, snapshots,<br/>refresh_counter, auth")]
 
-    subgraph github_src["GitHub (data sources)"]
+    subgraph github_src["GitHub"]
         rest["REST API"]
         raw["raw.githubusercontent.com"]
         rss["GitHub Trending RSS"]
