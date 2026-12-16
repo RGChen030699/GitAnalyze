@@ -108,6 +108,9 @@ else:
         }
     }
 
+# AUTH9: usernames ignore case at sign-in; passwords stay case-sensitive.
+AUTHENTICATION_BACKENDS = ["config.auth_backends.CaseInsensitiveUsernameBackend"]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
