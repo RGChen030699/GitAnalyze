@@ -20,7 +20,7 @@ from repositories.fetch import CACHE_TTL
 from repositories.health_fetch import health_is_stale
 from repositories.models import RefreshCounter, Repository
 
-REFRESH_LIMIT = 5
+REFRESH_LIMIT = 50
 REFRESH_WINDOW = timedelta(hours=1)
 logger = logging.getLogger(__name__)
 

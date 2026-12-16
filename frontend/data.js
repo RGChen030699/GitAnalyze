@@ -143,7 +143,7 @@
     const mins = busyMinutes(retryAfter);
     if (status === 404) return detail || `We couldn’t find a public repository at ${full}`;
     if (status === 429) {
-      return detail || `Refresh limit reached: 5 full refreshes per hour. Try again in ${mins ? mins + (mins === 1 ? ' minute' : ' minutes') : 'a few minutes'}.`;
+      return detail || `Refresh limit reached: 50 full refreshes per hour. Try again in ${mins ? mins + (mins === 1 ? ' minute' : ' minutes') : 'a few minutes'}.`;
     }
     return mins ? `GitHub is busy. Try again in ${mins} minutes.` : 'GitHub is busy. Try again in a few minutes.';
   }
