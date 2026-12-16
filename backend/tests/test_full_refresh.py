@@ -2,6 +2,7 @@
 Actions. Visitors can't, it won't start while one is running or within an hour of the last, and
 it explains itself when it isn't set up. CI never calls GitHub: responses mocks the API."""
 
+import html
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -49,7 +50,8 @@ def maintainer(client: Client) -> Client:
 
 
 def flash(response: object, client: Client) -> list[str]:
-    return [str(m) for m in get_messages(response.wsgi_request)]  # type: ignore[attr-defined]
+    """Messages as a browser shows them (messages with a link are HTML-escaped)."""
+    return [html.unescape(str(m)) for m in get_messages(response.wsgi_request)]  # type: ignore[attr-defined]
 
 
 @pytest.mark.django_db
