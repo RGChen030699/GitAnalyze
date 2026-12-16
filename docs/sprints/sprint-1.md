@@ -44,3 +44,13 @@ Far past the plan: sprints 2 and 3's features (F3, F4, F5, F7, F8) shipped here 
 - Was the pace sustainable?
 - What was hardest to review at this speed?
 - Should future feature work go through PRs?
+
+**Richard:**
+
+- Pace: not really sustainable. About 270 commits in three days, most of them on Nov 24.
+- Hardest to review: that much AI-written code, because it all went straight to main with no PRs.
+- PRs: yes. From sprint 4 on, every change went through a PR with CI and a review, and that worked better.
+
+**Yue:**
+
+- 

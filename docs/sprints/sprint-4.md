@@ -67,3 +67,11 @@ The planned features were done. This sprint covered the P3 requirements: auth, C
 **For the team to answer:**
 - Yue: review #8–#24 (C.L.E.A.R.) and note anything you'd change.
 - What should the next sprint take from issues #17–#22?
+
+**Richard:**
+
+- Next sprint: security first, a global hourly cap on full refreshes (#17) and locking out repeated failed admin logins (#18). Then F9 issue and PR trends (#20).
+
+**Yue:**
+
+- 

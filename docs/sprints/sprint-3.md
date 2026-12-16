@@ -51,3 +51,12 @@ Met: the planned daily job became reliable here. F5 and F7 had shipped in sprint
 **For the team to answer:**
 - How did you notice the refresh failing?
 - Would an alert (issue #19) have caught it sooner?
+
+**Richard:**
+
+- How we noticed: Yue saw no refresh had succeeded on Dec 9 or 10 and read the Actions logs.
+- Alert: yes. It would have flagged the first failed run the same day instead of two days later.
+
+**Yue:**
+
+- 

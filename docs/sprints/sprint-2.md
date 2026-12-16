@@ -51,4 +51,13 @@ The planned features were already done, so the sprint went to Claude Code toolin
 
 **For the team to answer:**
 - Which skill do you still use?
-- Were the check-spec findings (#3, #4) a spec problem or a code problem? They're still open.
+- Were the check-spec findings (#3, #4) a spec problem or a code problem? Yue closed both on Dec 15.
+
+**Richard:**
+
+- Skills still used: `/check-spec` and `/deploy`. `/check-live` is useful after a deploy.
+- #3 and #4: a code problem. The code's wording had drifted from the spec, and the spec was right.
+
+**Yue:**
+
+- 

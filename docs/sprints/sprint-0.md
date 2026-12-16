@@ -34,3 +34,12 @@ Met: client, tests with mocked responses, CLAUDE.md. Deferred: the CI pipeline (
 **From the history:** the client went in with retry, rate-limit and ETag handling before any feature used it, which later let every feature share one client (architecture decision 1).
 
 **For the team to answer:** how was work split between you this day? What would you set up differently on day one?
+
+**Richard:**
+
+- How work was split: I set up most of the base (20 of 27 commits: the GitHub client and specs), and Yue started the F1 parser.
+- Day one, differently: set up CI and the security gates on day one. We planned them for sprint 0, but they didn't arrive until sprint 4.
+
+**Yue:**
+
+- 
