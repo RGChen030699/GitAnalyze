@@ -3,6 +3,7 @@ Actions. Visitors can't, it won't start while one is running or within an hour o
 it explains itself when it isn't set up. CI never calls GitHub: responses mocks the API."""
 
 import html
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -78,7 +79,7 @@ def test_FR2_a_maintainer_starts_the_daily_refresh_workflow(maintainer: Client) 
     dispatch = responses.calls[-1].request
     assert dispatch.url == DISPATCH_URL
     assert dispatch.headers["Authorization"] == "Bearer test-token"
-    assert b'"ref": "main"' in dispatch.body
+    assert json.loads(dispatch.body or b"{}") == {"ref": "main"}  # type: ignore[arg-type]
     assert any("Full refresh started" in m for m in flash(response, maintainer))
 
 
