@@ -1,4 +1,4 @@
-"""Refresh limit (OWASP A06 gap): each IP address gets 5 full refreshes per hour.
+"""Refresh limit (OWASP A06 gap): each IP address gets 50 full refreshes per hour.
 
 A full refresh is a repository lookup that sends the backend to GitHub: a repository not seen in
 24 hours, or one whose health or AI panel is stale. Opening an up-to-date repository is free.
@@ -21,7 +21,7 @@ from repositories.models import RefreshCounter, Repository
 from repositories.refresh_limit import REFRESH_LIMIT, client_key, prune_expired, take_refresh
 
 NOW = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
-LIMIT_TEXT = "Refresh limit reached: 5 full refreshes per hour. Try again in"
+LIMIT_TEXT = "Refresh limit reached: 50 full refreshes per hour. Try again in"
 
 
 def make_repo(full_name: str, age: timedelta = timedelta(hours=1)) -> Repository:
@@ -68,17 +68,21 @@ def lookup(client: Client, full_name: str, ip: str = "198.51.100.7") -> Any:
     return client.get(f"/api/repos/{full_name}", REMOTE_ADDR=ip)
 
 
+def test_RL0_the_limit_is_50_full_refreshes_per_hour() -> None:
+    assert REFRESH_LIMIT == 50
+
+
 @pytest.mark.django_db
-def test_RL1_sixth_full_refresh_in_an_hour_is_refused(client: Client, github: list[str]) -> None:
+def test_RL1_the_refresh_after_the_limit_is_refused(client: Client, github: list[str]) -> None:
     for i in range(REFRESH_LIMIT):
         assert lookup(client, f"owner/new-{i}").status_code == 200
 
-    sixth = lookup(client, "owner/new-5")
+    over = lookup(client, f"owner/new-{REFRESH_LIMIT}")
 
-    assert sixth.status_code == 429
-    assert sixth.json()["detail"].startswith(LIMIT_TEXT)
-    assert sixth.json()["detail"].endswith("minutes.")
-    assert 0 < int(sixth["Retry-After"]) <= 3600
+    assert over.status_code == 429
+    assert over.json()["detail"].startswith(LIMIT_TEXT)
+    assert over.json()["detail"].endswith("minutes.")
+    assert 0 < int(over["Retry-After"]) <= 3600
     assert len(github) == REFRESH_LIMIT  # the refused lookup never reached GitHub
 
 
@@ -129,8 +133,8 @@ def test_RL5_an_hour_later_the_address_can_refresh_again() -> None:
 
 @pytest.mark.django_db
 def test_RL5_wait_counts_down_to_the_oldest_refresh_leaving_the_window() -> None:
-    for minute in range(REFRESH_LIMIT):
-        take_refresh("key", NOW + timedelta(minutes=minute))
+    for second in range(REFRESH_LIMIT):  # all within the first minute of the window
+        take_refresh("key", NOW + timedelta(seconds=second))
 
     assert take_refresh("key", NOW + timedelta(minutes=10)) == 50 * 60
 
