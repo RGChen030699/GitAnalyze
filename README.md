@@ -5,7 +5,9 @@
 
 GitAnalyze shows real GitHub data about open-source repositories and AI skills, so you can tell whether each one is alive, maintained and trustworthy before you adopt it. You can look up a repository, compare up to three side by side, and browse rankings. Every number is shown with its source and the time it was fetched.
 
-**Live site:** https://gitanalyze-eta.vercel.app
+**Live site:** https://gitanalyze-eta.vercel.app  
+**Video walkthrough:** https://youtu.be/_Kz5biR2WbU  
+**Blog post:** [How to check an open-source repo or AI skill before you adopt it](https://dev.to/kmegamind/how-to-check-an-open-source-repo-or-ai-skill-before-you-adopt-it-in-2026-4omg)
 
 ## Features
 
@@ -186,3 +188,7 @@ The app runs on Vercel as two parts:
 On Vercel, `DEBUG` is off by default, and `DJANGO_SECRET_KEY` must be set. Nothing runs migrations at build time: after a change adds one, run `python backend/manage.py migrate` against the production database from a terminal. The database is set with `DATABASE_URL` (the workflow describes it as a Neon connection URL).
 
 **Daily refresh.** `.github/workflows/refresh-rankings.yml` runs at 9:00 UTC, with backup checks at 9:25 and 9:50 that run only if no refresh has succeeded that day. It can also be started by hand. It runs `refresh_rankings --limit 1000`, `refresh_trending` and `refresh_ai` against the production database, then `prune_refresh_counters` to delete expired refresh-limit rows. It needs the repository secrets `DATABASE_URL` and `GH_API_TOKEN`; the token is passed to the app as `GITHUB_TOKEN`, because GitHub doesn't allow secret names that start with `GITHUB_`.
+
+## License
+
+[MIT](LICENSE)
