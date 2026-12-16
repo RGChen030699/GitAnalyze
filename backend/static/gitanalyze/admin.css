@@ -132,3 +132,9 @@ body.login .form-row #id_username,body.login .form-row #id_password{width:100%;p
 body.login .submit-row{padding:6px 0 0;margin:0;background:none;border:0}
 body.login .submit-row input{width:100%}
 body.login .errornote{border-radius:10px}
+
+/* "Run full refresh now" on the watch list (FR): accent fill, like the dashboard's primary buttons */
+.object-tools{margin-top:0;float:none;display:flex;justify-content:flex-end;padding:0 0 12px}
+.ga-full-refresh{margin:0}
+.ga-refresh-btn{box-sizing:border-box;min-height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--accent-ink);font:600 14px/1 var(--sans);cursor:pointer}
+.ga-refresh-btn:hover{filter:brightness(1.08)}

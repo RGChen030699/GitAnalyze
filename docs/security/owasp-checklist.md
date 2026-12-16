@@ -25,7 +25,7 @@ maintainers' admin logins.
 ## A01 Broken Access Control (incl. SSRF)
 
 - The public API is GET-only: no view defines a write method, and CORS allows only `GET, OPTIONS` from `FRONTEND_ORIGIN` (`backend/config/cors.py`).
-- Every admin page requires a staff login; visitors are redirected to the sign-in page (`test_AUTH1_*`). Repositories can't be added by hand, and GitHub data is read-only in the admin (`test_AUTH5_*`).
+- Every admin page requires a staff login; visitors are redirected to the sign-in page (`test_AUTH1_*`). "Run full refresh now" is a CSRF-protected POST for maintainers only, refused while a run is active or within an hour of the last; it uses its own token limited to starting this repo's workflows (`GITHUB_DISPATCH_TOKEN`, `test_FR1_*`–`test_FR9_*`). Repositories can't be added by hand, and GitHub data is read-only in the admin (`test_AUTH5_*`).
 - SSRF: outbound requests only go to fixed hosts (`api.github.com`, `raw.githubusercontent.com`, the Trending feed). User input only fills URL path segments, which are percent-encoded (`github_client/client.py`), and the forbidden stargazers endpoint is blocked in the client (F0 C10).
 
 ## A02 Security Misconfiguration

@@ -1,10 +1,15 @@
 """Maintainer-only admin (docs/plans/admin-auth.md). Visitors never sign in; the team does."""
 
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.urls import URLPattern, path, reverse
+from django.utils.html import format_html
+from django.views.decorators.http import require_POST
 
+from repositories.full_refresh import start_full_refresh
 from repositories.models import Repository
 
 EDITABLE_FIELDS: set[str] = set()  # AUTH5: everything here comes from GitHub
@@ -38,3 +43,22 @@ class RepositoryAdmin(admin.ModelAdmin):  # type: ignore[type-arg]  # generic on
     def queue_health_refetch(self, request: HttpRequest, queryset: QuerySet[Repository]) -> None:
         count = queryset.update(health_fetched_at=None)
         self.message_user(request, f"{count} will refetch health on the next report open.")
+
+    def get_urls(self) -> list[URLPattern]:
+        refresh = path(
+            "full-refresh/",
+            self.admin_site.admin_view(require_POST(self.full_refresh_view)),
+            name="repositories_repository_full_refresh",
+        )
+        return [refresh, *super().get_urls()]
+
+    def full_refresh_view(self, request: HttpRequest) -> HttpResponse:
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+        outcome = start_full_refresh()
+        text = outcome.message
+        if outcome.link:
+            text = format_html('{} <a href="{}">Follow it on GitHub</a>', text, outcome.link)
+        level = messages.SUCCESS if outcome.started else messages.WARNING
+        self.message_user(request, text, level)
+        return HttpResponseRedirect(reverse("admin:repositories_repository_changelist"))
