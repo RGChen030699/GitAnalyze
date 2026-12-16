@@ -85,7 +85,7 @@ How requests flow, the background jobs and the design decisions: [docs/architect
 | Role | Can |
 |---|---|
 | Visitor (no account) | Browse rankings, open reports, compare, export |
-| Maintainer (staff login) | Search and filter the watch list, queue AI rescans and health refetches |
+| Maintainer (staff login) | Search and filter the watch list, queue AI rescans and health refetches, start a full refresh (at most once an hour) |
 
 Maintainer accounts are created only from a terminal (`python backend/manage.py createsuperuser`), never through the web. In production, cookies are HTTPS-only, and GitHub data is read-only in the admin.
 
