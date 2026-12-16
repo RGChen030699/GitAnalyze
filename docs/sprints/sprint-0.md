@@ -2,6 +2,17 @@
 
 **Dates:** Sun Nov 22, 2026 · **Planned (PRD §5):** repo setup, CLAUDE.md, CI, empty app deployed, F0 client and schema · **Done when:** "a test calls a mocked GitHub response through the client and saves it"
 
+## Plan
+
+*Written up after the sprint from PRD §5 and the issues; the plan itself was set at the start.*
+
+- **Goal:** Foundation: a working repo, rules for Claude, and a GitHub client every feature can share.
+- **Scope:**
+  - Repo, PRD and specs F0–F9, CLAUDE.md
+  - F0 GitHub client (C1–C9) and database schema
+  - CI pipeline and an empty app deployed
+- **Done when:** A test calls a mocked GitHub response through the client and saves it.
+
 ## Shipped
 
 - Repository, PRD and feature specs F0–F9 (`docs/prd/`), design doc, CLAUDE.md from `/init`.

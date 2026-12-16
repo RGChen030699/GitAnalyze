@@ -13,6 +13,17 @@
 | Fri Dec 11 (evening) | Yue | Five `[red]` → `[green]` pairs, timeout 30 → 90 minutes, PR #7 merged | Watch the next scheduled runs | — |
 | Sat Dec 12 | Yue | First scheduled refreshes after #7 all succeeded (and every run through Dec 15) | Idea for later: alert when a refresh fails (now issue #19) | — |
 
+## Plan
+
+*Written up after the sprint from PRD §5 and the issues; the plan itself was set at the start.*
+
+- **Goal:** "Compare and browse".
+- **Scope:**
+  - F5 compare 2–3 repos and export
+  - F7 top repositories with filters
+  - F0 daily refresh job that survives quota waits
+- **Done when:** Compare 2–3 repositories and export; browse top repositories with filters.
+
 ## Shipped
 
 - **F0 daily refresh hardening** (PR #7, Yue): the refresh survives GitHub quota waits. It does this four ways:

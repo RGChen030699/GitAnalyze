@@ -12,6 +12,18 @@
 | Tue Dec 15 (afternoon) | Yue | Two features in parallel, each in its own git worktree: #33 AI PR review workflow (`claude-code-action`, C.L.E.A.R. prompt) and #32 Stop hook that blocks finishing while pytest is red (`[red]` → `[green]`) | Review Richard's #8–#24 with C.L.E.A.R.; Richard reviews #32 and #33 | #33 needs a `CLAUDE_CODE_OAUTH_TOKEN` repo secret before the AI review can run |
 | Tue Dec 15 (evening) | Yue | C.L.E.A.R. reviews on Richard's PRs | Video script, blog post, reflection | — |
 
+## Plan
+
+*Written up after the sprint from PRD §5 and the issues; the plan itself was set at the start.*
+
+- **Goal:** Production hardening for P3.
+- **Scope:**
+  - CI with coverage, E2E and security gates (gitleaks, pip-audit, bandit)
+  - Admin sign-in, refresh limit and OWASP review (issues #16–#19)
+  - Hooks, agents, skills and the CLAUDE.md split
+  - F8 / F6 glossary polish; F9 trends if time allows (moved to #20)
+- **Done when:** Every PR runs CI and AI review green, and the live site passes the OWASP checklist.
+
 ## Shipped
 
 **Auth and admin**
