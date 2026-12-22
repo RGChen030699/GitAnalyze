@@ -2,7 +2,7 @@
 pytest>=9.2.0
 pytest-django>=4.14.0
 pytest-cov>=7.1.0  # CI coverage gate (.coveragerc)
-responses>=0.25
+responses>=0.26.3
 ruff>=0.5
 mypy>=1.10
 types-PyYAML>=6.0  # type hints for pyyaml, so mypy checks ai_capabilities
