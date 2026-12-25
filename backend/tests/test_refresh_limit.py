@@ -49,7 +49,9 @@ def github(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Stand-in for the GitHub fetch: records each full refresh instead of calling GitHub."""
     calls: list[str] = []
 
-    def fake_fetch(client: Any, owner: str, name: str, now: datetime) -> Repository:
+    def fake_fetch(
+        client: Any, owner: str, name: str, now: datetime, cached: Any = None
+    ) -> Repository:
         # Like the real get_or_fetch: a repo fetched within 24 hours is served without GitHub.
         existing = Repository.objects.filter(full_name=f"{owner}/{name}").first()
         if existing is not None and now - existing.fetched_at < CACHE_TTL:
