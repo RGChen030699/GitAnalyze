@@ -222,7 +222,8 @@ def test_E5_star_gains_read_only_week_dates_and_days(settings: Any) -> None:
         for query in queries.captured_queries
         if query["sql"].lstrip().upper().startswith("SELECT") and '"star_week"' in query["sql"]
     )
-    assert week_reads
+    assert '"star_week"."week_start"' in week_reads
+    assert '"star_week"."days"' in week_reads
     for column in ("source", "fetched_at", "stars_gained"):
         assert f'"star_week"."{column}"' not in week_reads, f"{column} was read"
 

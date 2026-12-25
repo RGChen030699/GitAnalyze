@@ -93,8 +93,9 @@ class Command(BaseCommand):
         self, client: GitHubClient, name: str, now: datetime
     ) -> tuple[Repository | None, bool, bool]:
         """Return the stored repository, whether it was fetched now, and whether anything failed."""
-        stored = Repository.objects.filter(full_name__iexact=name)
-        existing = stored.defer(*LARGE_JSON_COLUMNS).first()
+        # The caller uses only the id; skip the large JSON (#62 E6).
+        stored = Repository.objects.defer(*LARGE_JSON_COLUMNS)
+        existing = stored.filter(full_name__iexact=name).first()
         if existing is not None and existing.ranked_at and now - existing.ranked_at < FRESH_FOR:
             return existing, False, False
         try:
