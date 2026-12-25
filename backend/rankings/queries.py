@@ -5,12 +5,14 @@ from typing import Any
 from django.db.models import Count, F, IntegerField, Max, QuerySet
 from django.db.models.fields.json import KT
 from django.db.models.functions import Cast, Lower
-from repositories.models import Repository
+from repositories.models import LARGE_JSON_COLUMNS, Repository
 from repositories.trending import rank_key
 
 from rankings.params import RankingParams
 
 MAX_LANGUAGES = 15
+# A rankings row reads only the ai column of the large JSON ones (#62 E1).
+UNUSED_COLUMNS = tuple(column for column in LARGE_JSON_COLUMNS if column != "ai")
 GAIN_FIELDS = {
     "7d": "stars_gained_7d",
     "30d": "stars_gained_30d",
@@ -46,7 +48,7 @@ def language_counts() -> list[dict[str, Any]]:
 
 
 def _filtered(params: RankingParams) -> QuerySet[Repository]:
-    repositories = ranked_repositories()
+    repositories = ranked_repositories().defer(*UNUSED_COLUMNS)
     if params.lang is not None:
         repositories = repositories.filter(language__iexact=params.lang)
     if params.status is not None:
