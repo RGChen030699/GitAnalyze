@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from config.cdn import REPOSITORY_SECONDS, cache_on_cdn
 from django.utils import timezone
 from github_client import GitHubClient
 from rest_framework import status
@@ -45,7 +46,7 @@ class RepositoryDetailView(APIView):
             refresh_health(client, repo, now)
         if ai_is_stale(repo, now):
             refresh_ai_quietly(client, repo, now)
-        return Response(serialize_detail(repo, now))
+        return cache_on_cdn(Response(serialize_detail(repo, now)), REPOSITORY_SECONDS)
 
 
 def over_limit(stored: Repository | None, wait: int, now: datetime) -> Response:

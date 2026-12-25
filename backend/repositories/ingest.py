@@ -9,7 +9,7 @@ from django.utils.dateparse import parse_datetime
 from github_client import GitHubClient, GitHubError, GitHubResponse
 from health.services import compute_status
 
-from repositories.models import Repository, StarWeek
+from repositories.models import LARGE_JSON_COLUMNS, Repository, StarWeek
 from repositories.services import (
     StarPoint,
     cap_gain,
@@ -51,7 +51,8 @@ def _cap_gains(repo: Repository) -> bool:
 
 def upsert_repository(payload: dict[str, Any], source: str, fetched_at: datetime) -> Repository:
     """Save basic fields, matched on GitHub id so a renamed repository keeps its row (C7)."""
-    repository, _ = Repository.objects.update_or_create(
+    # Don't read the large JSON back just to overwrite raw (#62 E3).
+    repository, _ = Repository.objects.defer(*LARGE_JSON_COLUMNS).update_or_create(
         github_id=payload["id"],
         defaults={
             "full_name": payload["full_name"],
@@ -162,11 +163,11 @@ def refresh_details(
     failed: list[str] = []
     releases_known = True
     newest_release_at = repo.newest_release_at
-    releases = repo.releases
     try:
         releases = _fetch_releases(client, repo.full_name)
         newest_release_at = _newest_release_at(releases)
     except GitHubError:
+        releases = repo.releases  # keep the stored list; read only when the fetch fails
         releases_known = False
         failed.append("releases")
 

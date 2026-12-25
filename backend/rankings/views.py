@@ -1,5 +1,6 @@
 """Database-only rankings endpoint (F7)."""
 
+from config.cdn import RANKINGS_SECONDS, cache_on_cdn
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -24,7 +25,7 @@ class RankingsView(APIView):
         start = (params.page - 1) * params.limit
         key = trending_key(params) if params.sort == "trending" else None
         rows = [serialize_row(repo, key) for repo in repositories[start : start + params.limit]]
-        return Response(
+        response = Response(
             {
                 **coverage(),
                 "count": repositories.count(),
@@ -34,3 +35,4 @@ class RankingsView(APIView):
                 "results": rows,
             }
         )
+        return cache_on_cdn(response, RANKINGS_SECONDS)

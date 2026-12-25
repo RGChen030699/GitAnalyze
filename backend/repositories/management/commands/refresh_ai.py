@@ -24,7 +24,9 @@ class Command(BaseCommand):
         client = GitHubClient(clock=timezone.now, sleep=sleep_then_reconnect)
         now = timezone.now()
         stale = Q(ai_fetched_at__isnull=True) | Q(ai_fetched_at__lte=now - DAILY_JOB_TTL)
-        repositories = Repository.objects.filter(stale, ranked_at__isnull=False)
+        repositories = Repository.objects.filter(stale, ranked_at__isnull=False).defer(
+            "releases", "health"
+        )
         scanned = failures = 0
         for repo in repositories.order_by("ai_fetched_at", "id"):
             try:

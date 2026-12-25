@@ -41,7 +41,9 @@ def _merged(current: dict[str, int] | None, repo_id: int, ranks: Ranks) -> dict[
 def apply_ranks(ranks: Ranks, now: datetime) -> None:
     """Pass only the feeds that were read: an unreachable feed keeps yesterday's ranks."""
     listed_ids = {repo_id for listed in ranks.values() for repo_id in listed}
-    candidates = Repository.objects.filter(Q(trending__isnull=False) | Q(id__in=listed_ids))
+    candidates = Repository.objects.filter(Q(trending__isnull=False) | Q(id__in=listed_ids)).only(
+        "id", "trending", "trending_at"
+    )
     with transaction.atomic():
         for repo in candidates:
             repo.trending = _merged(repo.trending, repo.id, ranks)

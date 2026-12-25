@@ -3,6 +3,10 @@
 from django.db import models
 from django.db.models.functions import Lower
 
+# Big JSON columns. Read them only where they are used: Neon's Free plan allows 5 GB of
+# data transfer a month (#62).
+LARGE_JSON_COLUMNS = ("raw", "releases", "health", "ai")
+
 
 class Repository(models.Model):
     github_id = models.BigIntegerField(unique=True)
