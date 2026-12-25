@@ -111,7 +111,9 @@ def test_E2_repository_page_is_cached_on_the_cdn(
     response = client.get("/api/repos/pallets/flask")
 
     assert response.status_code == 200
-    assert "s-maxage=600" in response["Cache-Control"]
+    assert response["Cache-Control"] == (
+        "public, max-age=0, s-maxage=600, stale-while-revalidate=600"
+    )
 
 
 @pytest.mark.django_db
