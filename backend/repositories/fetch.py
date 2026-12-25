@@ -17,8 +17,16 @@ class RepoNotFound(Exception):
         super().__init__(f"We couldn't find a public repository at {owner}/{name}")
 
 
-def get_or_fetch(client: GitHubClient, owner: str, name: str, now: datetime) -> Repository:
-    cached = Repository.objects.filter(full_name__iexact=f"{owner}/{name}").first()
+def get_or_fetch(
+    client: GitHubClient,
+    owner: str,
+    name: str,
+    now: datetime,
+    cached: Repository | None = None,
+) -> Repository:
+    """Pass ``cached`` when the caller already looked the row up, so it isn't read twice (#62)."""
+    if cached is None:
+        cached = Repository.objects.filter(full_name__iexact=f"{owner}/{name}").first()
     if cached is not None and now - cached.fetched_at < CACHE_TTL:
         return cached
     try:

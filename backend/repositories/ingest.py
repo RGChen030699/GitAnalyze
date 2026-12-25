@@ -142,7 +142,8 @@ def _store_history(repo: Repository, history: _History, now: datetime) -> None:
         unique_fields=["repository", "week_start"],
         update_fields=["stars_gained", "days", "source", "fetched_at"],
     )
-    points = [StarPoint(week.week_start, week.days) for week in repo.star_weeks.all()]
+    weeks = repo.star_weeks.values_list("week_start", "days")
+    points = [StarPoint(week_start, days) for week_start, days in weeks]
     as_of = now.astimezone(UTC).date()
     repo.stars_gained_7d = stars_gained(points, as_of, 7)
     repo.stars_gained_30d = stars_gained(points, as_of, 30)

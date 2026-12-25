@@ -39,7 +39,7 @@ class RepositoryDetailView(APIView):
             if wait is not None:
                 return over_limit(stored, wait, now)
         try:
-            repo = get_or_fetch(client, owner, name, now)
+            repo = get_or_fetch(client, owner, name, now, cached=stored)
         except RepoNotFound as error:
             return Response({"detail": str(error)}, status=status.HTTP_404_NOT_FOUND)
         if health_is_stale(repo, now):

@@ -23,7 +23,7 @@ from github_client.trending import (
 
 from repositories.db import sleep_then_reconnect
 from repositories.ingest import refresh_details, upsert_repository
-from repositories.models import Repository
+from repositories.models import LARGE_JSON_COLUMNS, Repository
 from repositories.trending import apply_ranks, rank_key
 
 FRESH_FOR = timedelta(hours=20)  # refreshed by today's refresh_rankings run
@@ -93,7 +93,9 @@ class Command(BaseCommand):
         self, client: GitHubClient, name: str, now: datetime
     ) -> tuple[Repository | None, bool, bool]:
         """Return the stored repository, whether it was fetched now, and whether anything failed."""
-        existing = Repository.objects.filter(full_name__iexact=name).first()
+        # The caller uses only the id; skip the large JSON (#62 E6).
+        stored = Repository.objects.defer(*LARGE_JSON_COLUMNS)
+        existing = stored.filter(full_name__iexact=name).first()
         if existing is not None and existing.ranked_at and now - existing.ranked_at < FRESH_FOR:
             return existing, False, False
         try:
